@@ -1,76 +1,106 @@
 <!DOCTYPE html>
-<html lang="ka">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Klasrumi (კლასრუმი) — a better view of BTU Classroom</title>
-<meta name="description" content="Klasrumi is an unofficial browser extension that shows a BTU student's deadlines, schedule and messages from BTU Classroom in one clear page, with optional reminders by Gmail.">
+<title>Klasrumi – deadlines and schedule for BTU Classroom</title>
+<meta name="description" content="Klasrumi is a free browser extension for students of BTU (Business and Technology University, Tbilisi). It shows their deadlines, timetable, exams and lecturers' messages from BTU Classroom on one page and reminds them before each deadline, optionally by Gmail.">
 <link rel="icon" href="icon512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5c6370,#a3a9b4);--line:light-dark(#e6e8ec,#2a2d34);--pink:light-dark(#c4006b,#ff4fa8);--box:light-dark(#fdf0f6,#2a1622)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 'Noto Sans Georgian',system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 system-ui,'Noto Sans Georgian',sans-serif;overflow-x:clip}
 main{max-width:880px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,18px) 64px}
 header{display:flex;gap:18px;align-items:center;margin-bottom:20px}
 header img{flex:none;width:72px;height:72px;border-radius:16px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,48px);line-height:1.05;margin:0}
 .sub{margin:6px 0 0;color:var(--mut)}
-.lead{font-size:19px;max-width:60ch;margin:0 0 20px}
+.lead{font-size:19px;max-width:62ch;margin:0 0 20px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 32px}
 .btn{display:inline-block;padding:10px 18px;border-radius:10px;background:#E6007E;color:#fff;font-weight:700;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--pink);border:1.5px solid var(--pink)}
-.shot{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:0 0 36px}
-h2{font-size:22px;margin:36px 0 8px;line-height:1.25}
-p,li{max-width:68ch}
-ul{padding-left:1.2em}li{margin:4px 0}
+.shot{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:8px 0 6px}
+.cap{color:var(--mut);font-size:14px;margin:0 0 32px}
+h2{font-size:23px;margin:40px 0 8px;line-height:1.25}
+p,li{max-width:70ch}
+ul,ol{padding-left:1.3em}li{margin:5px 0}
 a{color:var(--pink)}
 .key{background:var(--box);border-radius:12px;padding:16px 20px;font-weight:700}
-hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+table{border-collapse:collapse;margin:8px 0 0;max-width:70ch}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-top:1px solid var(--line)}
+th{white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:56px 0}
 footer{color:var(--mut);font-size:14px;margin-top:40px}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <img src="icon512.png" alt="">
-  <div><h1>Klasrumi · კლასრუმი</h1><p class="sub">BTU Classroom-ის უკეთესი ხედი · A better view of BTU Classroom</p></div>
+  <img src="icon512.png" alt="Klasrumi logo">
+  <div><h1>Klasrumi</h1><p class="sub">Deadlines, timetable and reminders for BTU Classroom</p></div>
 </header>
 
-<section lang="ka">
-<p class="lead">ბრაუზერის გაფართოება BTU-ს სტუდენტებისთვის: ყველა დედლაინი, ცხრილი და ლექტორების შეტყობინებები ერთ გასაგებ გვერდზე.</p>
+<p class="lead">Klasrumi is a free browser extension for students of BTU (Business and Technology University, Tbilisi). It collects each student's deadlines, timetable, exams and lecturers' messages from BTU Classroom into one clear page, and reminds them before every quiz and homework is due.</p>
 <div class="btns">
-  <a class="btn" href="https://chromewebstore.google.com/detail/fjenidhdmekhamcdldcgfdjcclcpkghc">დააყენე Chrome Web Store-დან</a>
-  <a class="btn ghost" href="privacy.html">კონფიდენციალურობის პოლიტიკა</a>
+  <a class="btn" href="#how">How it works</a>
+  <a class="btn ghost" href="privacy.html">Privacy policy</a>
 </div>
-<img class="shot" src="screenshots/1-home.png" alt="კლასრუმის მთავარი გვერდი: შემდეგი დედლაინი და საგნები ბარათებად" width="1280" height="800">
 
-<h2>რას აკეთებს</h2>
+<img class="shot" src="screenshots/1-home.png" alt="The Klasrumi page: the next quiz with a countdown on top, and each course as a card with its upcoming quizzes and homework" width="1280" height="800">
+<p class="cap">The Klasrumi page: the next quiz with a countdown, then every course with its upcoming quizzes and homework, colored by how soon they are due.</p>
+
+<h2>Why it exists</h2>
+<p>At BTU, deadlines are spread across several pages of BTU Classroom (classroom.btu.edu.ge), the university's course website: some are in lecturers' messages, some on the exam schedule, some only on the grades page. Students miss quizzes because nothing gathers them. Klasrumi gathers them in one place and counts down to each one.</p>
+
+<h2>What it does</h2>
 <ul>
-  <li>მთავარ გვერდზე ჩანს შემდეგი დედლაინი და ყველა საგანი, ვადის მიხედვით დალაგებული.</li>
-  <li>ცხრილი, გამოცდები, ქულები და ლექტორების შეტყობინებები ერთ ადგილას.</li>
-  <li>შეხსენება ვადამდე 24 და 3 საათით ადრე, და შეტყობინება ყოველ ახალ დავალებაზე.</li>
-  <li>ქართული და ინგლისური, ღია და მუქი თემა.</li>
+  <li><b>All deadlines on one page,</b> grouped by course and sorted by date: quizzes and homework found in lecturers' messages, and exams from the official exam schedule.</li>
+  <li><b>Weekly timetable</b> with the student's own groups, rooms and lecturers; days with a quiz or homework are highlighted.</li>
+  <li><b>Exams, grades and course materials</b> for each course.</li>
+  <li><b>Reminders</b> in the browser 24 hours and 3 hours before each deadline, and a notice when a new assignment appears.</li>
+  <li><b>Things said only in class:</b> a student can add a quiz or homework by hand and get the same reminders.</li>
+  <li><b>Optional Gmail reminders</b> (below), so reminders also reach the student's phone.</li>
+  <li>Georgian and English, light and dark theme.</li>
 </ul>
 
-<h2>Gmail-ის შეხსენებები (არასავალდებულო)</h2>
-<p>თუ თავად ჩართავ, ახალი დავალების ან გამოცდის შესახებ წერილი მოგივა <b>შენივე Gmail-იდან შენსავე მისამართზე</b>, ასე ტელეფონზეც გაიგებ. ამისთვის Google-ს სთხოვს მხოლოდ შენი მისამართის ნახვას და წერილის გაგზავნას (gmail.send). შენს წერილებს ვერ კითხულობს და სხვას ვერ სწერს. ნებისმიერ დროს შეგიძლია გამორთო ✉ ღილაკით.</p>
+<h2 id="how">How it works</h2>
+<ol>
+  <li>The student installs the extension in Chrome or another Chromium browser (Brave, Edge).</li>
+  <li>They sign in to BTU Classroom as they normally do. Klasrumi never asks for or sees their password.</li>
+  <li>Klasrumi reads the student's own Classroom pages (read-only) and shows them on its own page. It refreshes in the background every few minutes.</li>
+</ol>
+<p>Klasrumi only reads. It never submits forms, never changes anything on BTU Classroom, and keeps all data in the student's own browser.</p>
 
-<p class="key">შენი მონაცემები რჩება შენს ბრაუზერში. კლასრუმს სერვერი არ აქვს და დეველოპერთან არაფერი იგზავნება. <a href="privacy.html">დაწვრილებით</a></p>
-</section>
+<h2>Optional Gmail reminders and Google data</h2>
+<p>Gmail reminders are <b>off</b> until the student turns them on with the “Gmail reminders” button. When they do, Google asks them for two permissions:</p>
+<table>
+  <tr><th>Permission</th><th>What Klasrumi does with it</th></tr>
+  <tr><td>See your e-mail address<br>(<code>email</code>, <code>openid</code>)</td><td>Learns the student's own address, which is the only recipient of their reminders.</td></tr>
+  <tr><td>Send e-mail on your behalf<br>(<code>gmail.send</code>)</td><td>Sends the student, at their own address, an e-mail about a new assignment and a reminder 24 hours and 3 hours before each deadline (title, course, due date, link to BTU Classroom).</td></tr>
+</table>
+<p>Klasrumi cannot read, search or delete the student's mail, and never e-mails anyone else. It does not use Google data for advertising, does not sell or share it, and does not use it to train AI models or generate any content. Turning the option off revokes access; students can also remove it at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+<p class="key">Klasrumi has no server. Everything stays in the student's browser and nothing is sent to the developer. Details are in the <a href="privacy.html">privacy policy</a>.</p>
+
+<h2>Who makes it</h2>
+<p>Klasrumi is made by a BTU student (GitHub: <a href="https://github.com/Lashazhizhiashvili">Lashazhizhiashvili</a>). It is independent and unofficial: it is not made or run by BTU. It is free and has no ads.</p>
+<p>Questions or problems: <a href="https://github.com/Lashazhizhiashvili/klasrumi/issues">open an issue on GitHub</a>.</p>
 
 <hr>
 
-<section lang="en">
-<h2>What it is</h2>
-<p>Klasrumi is a browser extension for BTU (Business and Technology University) students. It reads the student's own pages on BTU Classroom (classroom.btu.edu.ge) and shows deadlines, the timetable, exams, grades and lecturers' messages in one clear page, with reminders before each deadline.</p>
-<h2>Optional Gmail reminders</h2>
-<p>If the student turns them on, Klasrumi e-mails them about each new assignment or exam, <b>from their own Gmail account to their own address</b>, so the reminder also reaches their phone. It asks Google only for the student's e-mail address and permission to send e-mail (gmail.send scope). It cannot read mail and never writes to anyone else. Turning the option off revokes access.</p>
-<p class="key">Everything stays in the student's browser. Klasrumi has no server and sends nothing to the developer. Read the <a href="privacy.html">privacy policy</a>.</p>
+<section lang="ka">
+<h2>Klasrumi (კლასრუმი) ქართულად</h2>
+<p>ბრაუზერის უფასო გაფართოება BTU-ს სტუდენტებისთვის: ყველა დედლაინი, ცხრილი, გამოცდები და ლექტორების შეტყობინებები BTU Classroom-იდან ერთ გასაგებ გვერდზე, და შეხსენება ყოველ ქვიზამდე და დავალებამდე 24 და 3 საათით ადრე.</p>
+<ul>
+  <li>Classroom-ს მხოლოდ კითხულობს, არაფერს ცვლის; პაროლს არ ითხოვს.</li>
+  <li>ყველაფერი რჩება შენს ბრაუზერში. სერვერი არ აქვს და დეველოპერთან არაფერი იგზავნება.</li>
+  <li>Gmail-ის შეხსენებები არასავალდებულოა: თუ ჩართავ, წერილი მოგივა შენივე Gmail-იდან შენსავე მისამართზე. შენს წერილებს ვერ კითხულობს და სხვას ვერ სწერს.</li>
+</ul>
+<p><a href="privacy.html#ka">კონფიდენციალურობის პოლიტიკა ქართულად</a></p>
 </section>
 
-<footer>Klasrumi is unofficial and made by a BTU student. It is not run by BTU. Questions: the Support tab on the Chrome Web Store page.</footer>
+<footer>Klasrumi is an independent student project and is not affiliated with Business and Technology University (BTU). Last updated 11 December 2026.</footer>
 </main>
 </body>
 </html>
