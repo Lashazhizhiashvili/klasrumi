@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasrumi – my deadlines (web)</title>
+<meta name="description" content="BTU students: see the quiz and homework dates your lecturers posted in Klasrumi, on any computer, without installing anything.">
+<link rel="icon" href="icon512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<header class="top" id="top"></header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script src="web.js"></script>
+<script>
+(() => {
+  const { call, L, esc, errText, signInButton, signedIn, left, dayName, kindLabel, topBar, due } = KW;
+  const $ = id => document.getElementById(id);
+  let st = { me: false, dl: null, mine: null, catalog: null, adding: false, pickCourse: null, err: '' };
+
+  async function load() {
+    st.err = '';
+    if (!signedIn()) { st.me = false; return render(); }
+    try {
+      const [dl, mine] = await Promise.all([call('GET', '/deadlines'), call('GET', '/me/follows')]);
+      st.me = true; st.dl = dl; st.mine = mine;
+    } catch (e) { st.err = errText(e); if (e.status === 401) st.me = false; }
+    render();
+  }
+
+  function render() {
+    topBar(() => 'Klasrumi', () => { if (!signedIn()) st.me = false; render(); });
+    $('foot').innerHTML = L('Klasrumi არაოფიციალური, უფასო პროექტია BTU-ს სტუდენტებისთვის; BTU-სთან კავშირი არ აქვს.', 'Klasrumi is an unofficial, free project for BTU students; it is not affiliated with BTU.') + ` <a href="./">${L('რა არის Klasrumi', 'About Klasrumi')}</a> · <a href="privacy.html">${L('კონფიდენციალურობა', 'Privacy')}</a>`;
+    const m = $('main');
+    if (!st.me) {
+      m.innerHTML = `<h1>${L('ჩემი დედლაინები, ნებისმიერ კომპიუტერზე', 'My deadlines, on any computer')}</h1>
+        <p class="lead">${L('ქვიზები და დავალებები, რომლებიც შენმა ლექტორებმა Klasrumi-ში დაწერეს. არაფრის დაყენება არ სჭირდება: შედი BTU-ს ანგარიშით.', 'Quizzes and homework your lecturers posted in Klasrumi. Nothing to install: sign in with your BTU account.')}</p>
+        <div class="card signin"><div id="gbtn"></div>
+        <span class="mut">${L('უნივერსიტეტის კომპიუტერზე? ბრაუზერის დახურვისას ავტომატურად გახვალ.', 'On a university computer? You are signed out when the browser closes.')}</span>${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}</div>`;
+      signInButton($('gbtn'), { onDone: load, onError: e => { st.err = errText(e); render(); } });
+      return;
+    }
+    const now = new Date();
+    const list = (st.dl ? st.dl.deadlines : []).filter(d => due(d) > now - 2 * KW.DAY);
+    const days = [];
+    for (const d of list) { const k = d.date; if (!days.length || days[days.length - 1].k !== k) days.push({ k, items: [] }); days[days.length - 1].items.push(d); }
+    const mine = st.mine ? st.mine.courses : [];
+    m.innerHTML = `<h1>${L('ჩემი დედლაინები', 'My deadlines')}</h1>
+      ${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}
+      ${!mine.length ? `<div class="card"><b>${L('ჯერ კურსები არ გაქვს არჩეული.', 'You haven’t picked any courses yet.')}</b> <span class="mut">${L('დაამატე ქვემოთ, ან გახსენი Klasrumi-ის გაფართოება შენს კომპიუტერზე და კურსები თავისით გამოჩნდება.', 'Add them below, or open the Klasrumi extension on your own computer and they appear by themselves.')}</span></div>` : ''}
+      ${days.length ? days.map(g => `<div class="day">${esc(dayName(due(g.items[0])))}</div>` + g.items.map(d => { const l = left(d, now); return `<div class="dl"><span class="left lv-${l.lv}">${esc(l.text)}</span><div>
+        <div class="t"><span class="kind">${esc(kindLabel(d.kind))}</span>${esc(d.title)}</div><div class="c">${esc(d.courseName || d.course)} · ${esc(d.time)} · ${esc(d.lecturer)}</div>${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div></div>`; }).join('')).join('')
+        : mine.length ? `<p class="empty">${L('შენს ლექტორებს ჯერ დედლაინი არ დაუწერიათ.', 'Your lecturers haven’t posted any deadlines yet.')}</p>` : ''}
+      <p class="mut">${L('აქ მხოლოდ ის თარიღები ჩანს, რომლებიც ლექტორებმა Klasrumi-ში დაწერეს. Classroom-ის წერილებიდან ამოღებულ დედლაინებს გაფართოება აჩვენებს.', 'Only dates lecturers posted in Klasrumi show here. Deadlines found in Classroom messages are shown by the extension.')}</p>
+      <h2>${L('ჩემი კურსები', 'My courses')}</h2>
+      <div class="card">
+        ${mine.map(c => `<div class="mine"><div><b>${esc(c.name || c.course)}</b><div class="mut">${esc(c.lecturer)}</div></div><span style="margin-left:auto"></span>${c.fromExtension ? `<span class="tag">${L('გაფართოებიდან', 'from the extension')}</span>` : `<button class="link" type="button" data-rm="${esc(c.course)}">${L('წაშლა', 'Remove')}</button>`}</div>`).join('')}
+        ${st.adding ? addHtml(mine) : `<p style="margin:${mine.length ? '10px' : '0'} 0 0"><button class="btn" type="button" id="add">${L('კურსის დამატება', 'Add a course')}</button></p>`}
+      </div>`;
+    bind();
+  }
+
+  function addHtml(mine) {
+    const have = new Set(mine.map(c => c.course));
+    if (!st.catalog) return `<p class="mut">${L('იტვირთება…', 'Loading…')}</p>`;
+    if (st.pickCourse) {
+      const c = st.catalog.courses.find(x => x.course === st.pickCourse);
+      return `<span class="lbl">${esc(c.name || c.course)}: ${L('ვინ არის შენი ლექტორი?', 'who is your lecturer?')}</span><div class="pick">${c.lecturers.map(n => `<button type="button" data-lect="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+        <p style="margin:8px 0 0"><button class="link" type="button" id="back">${L('უკან', 'Back')}</button></p>`;
+    }
+    return `<span class="lbl">${L('მოძებნე კურსი', 'Find a course')}</span><input type="search" id="cq" placeholder="${esc(L('მაგ.: ალგორითმები', 'e.g. Algorithms'))}">
+      <div class="pick" id="cl"></div><p style="margin:8px 0 0"><button class="link" type="button" id="close">${L('დახურვა', 'Close')}</button></p>`;
+  }
+  function drawCatalog() {
+    const el = $('cl'); if (!el) return;
+    const q = $('cq').value.trim().toLowerCase();
+    const have = new Set(st.mine.courses.map(c => c.course));
+    const rows = st.catalog.courses.filter(c => !have.has(c.course) && (!q || (c.name || '').toLowerCase().includes(q) || c.lecturers.some(n => n.toLowerCase().includes(q))));
+    el.innerHTML = rows.slice(0, 50).map(c => `<button type="button" data-course="${esc(c.course)}">${esc(c.name || L('კურსი ', 'Course ') + c.course)}<small>${esc(c.lecturers.join(', '))}</small></button>`).join('')
+      || `<p class="empty" style="padding:10px 12px">${L('ვერ ვიპოვე. კურსი აქ ჩნდება, როცა მისი ერთი სტუდენტი მაინც იყენებს Klasrumi-ის გაფართოებას.', 'Not found. A course shows here once at least one of its students uses the Klasrumi extension.')}</p>`;
+  }
+
+  function bind() {
+    const m = $('main');
+    m.onclick = async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      try {
+        if (b.id === 'add') { st.adding = true; render(); if (!st.catalog) { st.catalog = await call('GET', '/catalog?sem=' + encodeURIComponent(st.mine.sem)); render(); } $('cq') && $('cq').focus(); return; }
+        if (b.id === 'close') { st.adding = false; st.pickCourse = null; return render(); }
+        if (b.id === 'back') { st.pickCourse = null; return render(); }
+        if (b.dataset.course) {
+          const c = st.catalog.courses.find(x => x.course === b.dataset.course);
+          if (c.lecturers.length > 1) { st.pickCourse = c.course; return render(); }
+          return follow(c.course, c.lecturers[0]);
+        }
+        if (b.dataset.lect) return follow(st.pickCourse, b.dataset.lect);
+        if (b.dataset.rm) { await call('DELETE', `/me/follows?sem=${encodeURIComponent(st.mine.sem)}&course=${encodeURIComponent(b.dataset.rm)}`); return load(); }
+      } catch (er) { st.err = errText(er); render(); }
+    };
+    if ($('cq')) { $('cq').oninput = drawCatalog; drawCatalog(); }
+  }
+  async function follow(course, lecturer) {
+    await call('POST', '/me/follows', { sem: st.mine.sem, course, lecturer });
+    st.adding = false; st.pickCourse = null;
+    await load();
+  }
+
+  document.documentElement.lang = KW.lang();
+  render();
+  load();
+  // Keep the countdowns current, and pick up new deadlines every few minutes.
+  setInterval(() => { if (st.me && !st.adding && document.visibilityState === 'visible') load(); }, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasrumi for lecturers – post deadlines for your BTU students</title>
+<meta name="description" content="BTU lecturers: post a quiz or homework date once, and your students see it in Klasrumi with a countdown and reminders.">
+<link rel="icon" href="icon512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<header class="top" id="top"></header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script src="web.js"></script>
+<script>
+(() => {
+  const { call, L, esc, errText, signInButton, signedIn, left, dayName, iso, kindLabel, topBar } = KW;
+  const $ = id => document.getElementById(id);
+
+  // Opened from Klasrumi inside Classroom: #sem=..&c=<course list>&course=<id>&items=<assessment names>.
+  // Kept for this tab until the lecturer is signed in and approved, then sent once.
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const fromHash = k => { try { return JSON.parse(decodeURIComponent(escape(atob(hash.get(k).replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; } };
+  if (hash.get('c')) sessionStorage.setItem('klImport', JSON.stringify({ sem: hash.get('sem'), courses: fromHash('c') || [], course: hash.get('course'), items: fromHash('items') || [] }));
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  let imp = null; try { imp = JSON.parse(sessionStorage.getItem('klImport')); } catch {}
+
+  let st = { me: null, teach: null, catalog: null, err: '', msg: '', busy: false };
+  const blank = () => ({ id: null, course: imp && imp.course || null, kind: 'quiz', title: '', titleTouched: false, date: '', time: '', note: '', showNote: false });
+  let f = blank();
+
+  async function load() {
+    st.err = '';
+    if (!signedIn()) { st.me = null; return render(); }
+    try {
+      st.me = await call('GET', '/me');
+      if (st.me.lecturer && st.me.lecturer.approved) {
+        if (imp && imp.courses && imp.courses.length && !imp.sent) {
+          await call('POST', '/teach/courses', { sem: imp.sem, courses: imp.courses });
+          imp.sent = true; sessionStorage.setItem('klImport', JSON.stringify(imp));
+        }
+        st.teach = await call('GET', '/teach' + (imp && imp.sem ? '?sem=' + encodeURIComponent(imp.sem) : ''));
+        if (!f.course && st.teach.courses.length === 1) f.course = st.teach.courses[0].course;
+      } else if (!st.catalog) st.catalog = await call('GET', '/catalog');
+    } catch (e) { st.err = errText(e); if (e.status === 401) st.me = null; }
+    render();
+  }
+
+  const courseName = id => { const c = st.teach && st.teach.courses.find(c => c.course === id); return c ? c.name || L('კურსი ', 'Course ') + id : id; };
+  // The suggested title: the next number for that course and kind ("ქვიზი 3"), until the lecturer types their own.
+  function suggest() {
+    if (f.titleTouched || !st.teach) return;
+    const n = st.teach.deadlines.filter(d => d.course === f.course && d.kind === f.kind).length + 1;
+    f.title = `${kindLabel(f.kind)} ${n}`;
+  }
+
+  function render() {
+    topBar(() => L('Klasrumi · ლექტორებისთვის', 'Klasrumi · for lecturers'), () => { if (!signedIn()) st.me = null; render(); if (signedIn() && !st.me) load(); });
+    $('foot').innerHTML = L('Klasrumi არაოფიციალური, უფასო პროექტია BTU-ს სტუდენტებისთვის; BTU-სთან კავშირი არ აქვს.', 'Klasrumi is an unofficial, free project for BTU students; it is not affiliated with BTU.') + ` <a href="privacy.html">${L('კონფიდენციალურობა', 'Privacy')}</a>`;
+    const m = $('main');
+    if (!st.me) {
+      m.innerHTML = `<h1>${L('დედლაინები შენი სტუდენტებისთვის, ერთ წუთში', 'Deadlines for your students, in a minute')}</h1>
+        <p class="lead">${L('დაწერე ქვიზის ან დავალების თარიღი ერთხელ. შენი სტუდენტები მას Klasrumi-ში ნახავენ, ათვლით და შეხსენებით, Classroom-ის წერილების ძებნის გარეშე.', 'Post a quiz or homework date once. Your students see it in Klasrumi with a countdown and reminders, without digging through Classroom messages.')}</p>
+        <div class="card signin"><b>${L('შედი BTU-ს Google ანგარიშით', 'Sign in with your BTU Google account')}</b><div id="gbtn"></div>
+        <span class="mut">${L('პირველ ჯერზე შენს ანგარიშს ხელით დავადასტურებთ, რომ მხოლოდ ლექტორებმა დაწერონ.', 'The first time, we confirm your account by hand, so only lecturers can post.')}</span>${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}</div>`;
+      signInButton($('gbtn'), { lecturer: true, onDone: load, onError: e => { st.err = errText(e); render(); } });
+      return;
+    }
+    const lect = st.me.lecturer;
+    if (!lect || !lect.approved) return renderWaiting(m, lect);
+    renderForm(m);
+  }
+
+  // Signed in, not approved yet: say which Classroom name is theirs, then wait.
+  function renderWaiting(m, lect) {
+    const names = [...new Set((st.catalog ? st.catalog.courses : []).flatMap(c => c.lecturers))].sort((a, b) => a.localeCompare(b));
+    m.innerHTML = `<h1>${L('მოთხოვნა მიღებულია', 'Request received')}</h1>
+      <p class="lead">${L('შენს ანგარიშს მალე დავადასტურებთ. მანამდე აირჩიე შენი სახელი, ზუსტად ისე, როგორც სტუდენტების Classroom-ში ჩანს: ასე მივა შენი დედლაინები შენს სტუდენტებთან.', 'We will confirm your account soon. Meanwhile, pick your name exactly as students’ Classroom shows it: that is how your deadlines reach your students.')}</p>
+      <div class="card">
+        ${lect && lect.claimed ? `<p class="ok">${L('შენი სახელი', 'Your name')}: <b>${esc(lect.claimed)}</b>. ${L('დადასტურების შემდეგ ეს გვერდი თავისით გაიხსნება, უბრალოდ განაახლე.', 'Once confirmed, this page opens the form: just reload it.')}</p><span class="lbl">${L('შეცვლა', 'Change it')}</span>` : `<span class="lbl">${L('შენი სახელი Classroom-ში', 'Your name in Classroom')}</span>`}
+        <input type="search" id="nameQ" placeholder="${esc(L('მოძებნე სახელი…', 'Search a name…'))}">
+        <div class="pick" id="names"></div>
+        <p class="mut">${L('თუ სიაში არ ხარ, ჩაწერე სრული სახელი და დააჭირე Enter.', 'Not in the list? Type your full name and press Enter.')}</p>
+        ${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}
+      </div>`;
+    const draw = () => {
+      const q = $('nameQ').value.trim().toLowerCase();
+      $('names').innerHTML = names.filter(n => !q || n.toLowerCase().includes(q)).slice(0, 40).map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('') || `<p class="empty" style="padding:10px 12px">${L('არაფერი მოიძებნა.', 'Nothing found.')}</p>`;
+    };
+    const claim = async name => { try { await call('POST', '/teach/claim', { name }); st.me = await call('GET', '/me'); st.err = ''; } catch (e) { st.err = errText(e); } render(); };
+    $('nameQ').oninput = draw;
+    $('nameQ').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim().length > 3) claim(e.target.value.trim()); };
+    $('names').onclick = e => { const b = e.target.closest('[data-n]'); if (b) claim(b.dataset.n); };
+    draw();
+  }
+
+  function renderForm(m) {
+    const t = st.teach;
+    suggest();
+    const today = new Date(), add = n => { const d = new Date(today); d.setDate(d.getDate() + n); return iso(d); };
+    const quick = [[L('დღეს', 'Today'), add(0)], [L('ხვალ', 'Tomorrow'), add(1)], [L('ზეგ', 'In 2 days'), add(2)], [L('ერთ კვირაში', 'In a week'), add(7)], [L('ორ კვირაში', 'In 2 weeks'), add(14)]];
+    const items = imp && imp.course === f.course ? imp.items || [] : [];
+    const ready = f.course && f.title.trim() && f.date && f.time;
+    const upcoming = t.deadlines.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    m.innerHTML = `<h1>${f.id ? L('დედლაინის შეცვლა', 'Edit deadline') : L('ახალი დედლაინი', 'New deadline')}</h1>
+      <p class="lead">${L('სტუდენტები', 'Students of')} <b>${esc(t.name)}</b>${L('-ს ჯგუფებიდან ამას Klasrumi-ში ნახავენ.', '’s groups see this in Klasrumi.')}</p>
+      <form class="card" id="f" autocomplete="off">
+        <span class="lbl">${L('კურსი', 'Course')}</span>
+        <div class="row">${t.courses.length ? t.courses.map(c => `<button type="button" class="chip" data-course="${esc(c.course)}" aria-pressed="${c.course === f.course}">${esc(c.name || L('კურსი ', 'Course ') + c.course)}</button>`).join('')
+          : `<span class="mut">${L('შენი კურსები ჯერ არ ჩანს. გახსენი Classroom-ში შენი კურსების გვერდი Klasrumi-ით და დააჭირე „დედლაინების დამატებას“, ან მოიცადე, სანამ შენი სტუდენტები Klasrumi-ს გამოიყენებენ.', 'Your courses don’t show yet. Open your course list in Classroom with Klasrumi installed and press “Add deadlines”, or wait until your students use Klasrumi.')}</span>`}</div>
+        <span class="lbl">${L('რა არის', 'What is it')}</span>
+        <div class="row"><button type="button" class="chip" data-kind="quiz" aria-pressed="${f.kind === 'quiz'}">${L('ქვიზი / შეფასებადი აქტივობა', 'Quiz / graded activity')}</button><button type="button" class="chip" data-kind="homework" aria-pressed="${f.kind === 'homework'}">${L('დავალება', 'Homework')}</button></div>
+        <label class="lbl" for="title">${L('სახელი', 'Title')}</label>
+        <input type="text" id="title" maxlength="120" value="${esc(f.title)}">
+        ${items.length ? `<div class="row" style="margin-top:8px">${items.map(n => `<button type="button" class="chip sm" data-title="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+        <span class="lbl">${f.kind === 'quiz' ? L('როდის', 'When') : L('ჩაბარების ვადა', 'Due')}</span>
+        <div class="row">${quick.map(([n, d]) => `<button type="button" class="chip sm" data-date="${d}" aria-pressed="${f.date === d}">${n}</button>`).join('')}</div>
+        <div class="two" style="margin-top:10px"><input type="date" id="date" value="${f.date}" aria-label="${esc(L('თარიღი', 'Date'))}"><input type="time" id="time" value="${f.time}" aria-label="${esc(L('დრო', 'Time'))}"></div>
+        ${f.date ? `<p class="mut" style="margin:6px 0 0">${esc(dayName(new Date(f.date + 'T12:00')))}${f.kind === 'quiz' && !f.time ? ' · ' + L('ჩაწერე ლექციის დრო', 'add the class time') : ''}</p>` : ''}
+        ${f.showNote || f.note ? `<label class="lbl" for="note">${L('შენიშვნა (არასავალდებულო)', 'Note (optional)')}</label><textarea id="note" maxlength="500" placeholder="${esc(L('მაგ.: თემები 1–4, ატვირთეთ PDF-ად', 'e.g. topics 1–4, upload as PDF'))}">${esc(f.note)}</textarea>` : `<p style="margin:10px 0 0"><button type="button" class="link" id="addNote">${L('+ შენიშვნის დამატება', '+ Add a note')}</button></p>`}
+        <button class="btn big" type="submit" ${ready && !st.busy ? '' : 'disabled'}>${f.id ? L('შენახვა', 'Save changes') : L('დამატება', 'Add deadline')}</button>
+        ${f.id ? `<p style="text-align:center;margin:10px 0 0"><button type="button" class="link" id="cancel">${L('გაუქმება', 'Cancel')}</button></p>` : ''}
+        ${st.err ? `<p class="err">${esc(st.err)}</p>` : st.msg ? `<p class="ok">${esc(st.msg)}</p>` : ''}
+      </form>
+      <h2>${L('შენი დედლაინები', 'Your deadlines')}</h2>
+      ${upcoming.length ? upcoming.map(d => { const l = left(d); return `<div class="dl"><span class="left lv-${l.lv}">${esc(l.text)}</span><div><div class="t"><span class="kind">${esc(kindLabel(d.kind))}</span>${esc(d.title)}</div>
+        <div class="c">${esc(courseName(d.course))} · ${esc(dayName(KW.due(d)))}, ${esc(d.time)}</div>${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div>
+        <div class="acts"><button class="link" type="button" data-edit="${d.id}">${L('შეცვლა', 'Edit')}</button><button class="link" type="button" data-del="${d.id}">${L('წაშლა', 'Delete')}</button></div></div>`; }).join('')
+        : `<p class="empty">${L('ჯერ არცერთი. პირველი ზემოთ დაამატე.', 'None yet. Add the first one above.')}</p>`}`;
+    bind();
+  }
+
+  function bind() {
+    const form = $('f');
+    form.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.course) { f.course = b.dataset.course; st.msg = ''; render(); }
+      else if (b.dataset.kind) { f.kind = b.dataset.kind; if (f.kind === 'homework' && !f.time) f.time = '23:59'; render(); }
+      else if (b.dataset.date) { f.date = b.dataset.date; render(); }
+      else if (b.dataset.title) { f.title = b.dataset.title; f.titleTouched = true; render(); }
+      else if (b.id === 'addNote') { f.showNote = true; render(); $('note').focus(); }
+      else if (b.id === 'cancel') { f = blank(); st.msg = ''; render(); }
+    };
+    $('title').oninput = e => { f.title = e.target.value; f.titleTouched = true; form.querySelector('[type=submit]').disabled = !(f.course && f.title.trim() && f.date && f.time); };
+    $('date').onchange = e => { f.date = e.target.value; render(); };
+    $('time').onchange = e => { f.time = e.target.value; render(); };
+    if ($('note')) $('note').oninput = e => { f.note = e.target.value; };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (st.busy) return;
+      st.busy = true; st.err = ''; st.msg = '';
+      const body = { sem: st.teach.sem, course: f.course, kind: f.kind, title: f.title.trim(), date: f.date, time: f.time, note: f.note.trim() || null };
+      try {
+        const r = await call(f.id ? 'PUT' : 'POST', f.id ? '/deadlines/' + f.id : '/deadlines', body);
+        st.teach.deadlines = [...st.teach.deadlines.filter(d => d.id !== r.deadline.id), r.deadline];
+        st.msg = f.id ? L('შენახულია.', 'Saved.') : L(`დამატებულია: ${r.deadline.title}. სტუდენტები მას Klasrumi-ში ნახავენ.`, `Added: ${r.deadline.title}. Students see it in Klasrumi.`);
+        const keep = f.course; f = blank(); f.course = keep;
+      } catch (er) { st.err = errText(er); }
+      st.busy = false; render();
+    };
+    $('main').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+      const d = st.teach.deadlines.find(x => x.id === +b.dataset.edit);
+      f = { id: d.id, course: d.course, kind: d.kind, title: d.title, titleTouched: true, date: d.date, time: d.time, note: d.note || '', showNote: !!d.note };
+      st.msg = ''; render(); scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    $('main').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      const d = st.teach.deadlines.find(x => x.id === +b.dataset.del);
+      if (!confirm(L(`წავშალო „${d.title}“? სტუდენტები მას აღარ ნახავენ.`, `Delete “${d.title}”? Students will no longer see it.`))) return;
+      try { await call('DELETE', '/deadlines/' + d.id); st.teach.deadlines = st.teach.deadlines.filter(x => x.id !== d.id); st.msg = L('წაშლილია.', 'Deleted.'); if (f.id === d.id) f = blank(); }
+      catch (er) { st.err = errText(er); }
+      render();
+    });
+  }
+
+  document.documentElement.lang = KW.lang();
+  render();
+  load();
+})();
+</script>
+</body>
+</html>

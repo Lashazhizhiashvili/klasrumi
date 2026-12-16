@@ -73,6 +73,9 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
   <li>the posts you write, with their time, and whether you chose to post anonymously.</li>
 </ul>
 <p>Your posts are shown to other students who use the board and take the same course. Your name is shown on a post unless you choose "anonymous". Anonymous posts show no name to other students, but the server still records which account wrote them so abuse can be stopped.</p>
+<h3>e) Lecturer deadlines and the website (only if you use them)</h3>
+<p>Lecturers can post quiz and homework dates on Klasrumi's lecturer page (lecturer.html), signing in with their BTU Google account in the same way. For a lecturer, the server stores their Google account ID, name and BTU e-mail address (only so the developer can confirm they are a lecturer), the name they use in Classroom, and the deadlines they post (course, title, date, time and an optional note). Those deadlines are shown to the students whose Classroom lists that lecturer for that course.</p>
+<p>Students on a computer without the extension can see those deadlines on Klasrumi's website (app.html) by signing in with their BTU Google account. The server stores the courses they pick there (course and lecturer). On the website, the sign-in is kept only until the browser is closed. If you use the extension's board, the names of your courses are stored too, so the website and the lecturer page can show them.</p>
 
 <h2>3. How the information is used</h2>
 <ul>
@@ -98,7 +101,7 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
 <ul>
   <li>Everything is stored only on your own computer, in the browser's extension storage (<code>chrome.storage.local</code>), which other websites and extensions cannot read.</li>
   <li>The Google access token is kept only in the browser's temporary memory (<code>chrome.storage.session</code>) and is erased when the browser closes. Your Google e-mail address and any reminders still waiting to be sent are stored locally.</li>
-  <li>Your Classroom data, reminders and settings never leave your browser. The only data on Klasrumi's server is Students Notes data (section 2d), and only if you use the board.</li>
+  <li>Your Classroom data, reminders and settings never leave your browser. The only data on Klasrumi's server is Students Notes, lecturer-deadline and website data (sections 2d and 2e), and only if you use them.</li>
   <li>Klasrumi's server runs on Cloudflare Workers with a Cloudflare D1 database. Board sessions are stored only as a one-way hash, and only the developer can manage the server.</li>
   <li>Klasrumi connects only to classroom.btu.edu.ge, Google's sign-in and (if reminders are on) Gmail services, and, for the board, its own server at klasrumi-api.lasha-zhizhiashvili1.workers.dev. All connections use HTTPS.</li>
   <li>Klasrumi uses no analytics, no tracking, no ads and no third-party code.</li>
@@ -154,6 +157,8 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
 <p>კლასრუმის მიერ Google API-დან მიღებული ინფორმაციის გამოყენება და გადაცემა შეესაბამება <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>-ს, მათ შორის Limited Use მოთხოვნებს.</p>
 <h3>სტუდენტების ჩანაწერები (დაფა)</h3>
 <p>არასავალდებულოა და ჩაირთვება მხოლოდ მაშინ, როცა დაფაზე BTU-ს Google-ის ანგარიშით (@btu.edu.ge) შეხვალ (<code>openid</code>, <code>email</code>, <code>profile</code>). სერვერზე ინახება: შენი Google-ის ანგარიშის ნომერი და სახელი (ელფოსტა არა), რომელ საგნებს სწავლობ და ვინ არის შენი ლექტორი თითოეულში, და შენი პოსტები. შენს პოსტებს ხედავენ იმავე საგნის სტუდენტები; სახელი ჩანს, თუ „ანონიმურად“ არ აირჩევ. ანონიმური პოსტის ავტორს სხვები ვერ ხედავენ, მაგრამ სერვერმა იცის, რომ ბოროტად გამოყენება შეჩერდეს. სერვერი მუშაობს Cloudflare-ზე. შენი პოსტის წაშლა ნებისმიერ დროს შეგიძლია; ყველა მონაცემის წასაშლელად მოგვწერე GitHub-ზე.</p>
+<h3>ლექტორების დედლაინები და ვებგვერდი</h3>
+<p>ლექტორებს შეუძლიათ ქვიზებისა და დავალებების თარიღები ჩაწერონ კლასრუმის ლექტორის გვერდზე, BTU-ს Google ანგარიშით შესვლით. ლექტორისთვის სერვერზე ინახება: Google ანგარიშის ID, სახელი, BTU-ს ელფოსტა (მხოლოდ იმის დასადასტურებლად, რომ ლექტორია), სახელი Classroom-ში და მის მიერ დაწერილი დედლაინები. ეს დედლაინები ჩანს იმ სტუდენტებთან, ვისაც Classroom-ში ეს ლექტორი აქვს ამ საგანში. სტუდენტს, რომლის კომპიუტერზეც გაფართოება არ არის, შეუძლია ისინი კლასრუმის ვებგვერდზე (app.html) ნახოს BTU-ს ანგარიშით შესვლით; სერვერზე ინახება იქ არჩეული კურსები. ვებგვერდზე შესვლა ბრაუზერის დახურვამდე რჩება.</p>
 <h3>სად ინახება</h3>
 <p>Classroom-ის მონაცემები, შეხსენებები და პარამეტრები მხოლოდ შენს კომპიუტერზე, ბრაუზერის საცავში. Google-ის წვდომის ნიშანი (token) ინახება მხოლოდ დროებით მეხსიერებაში და იშლება ბრაუზერის დახურვისას. ანალიტიკა და რეკლამა არ არის.</p>
 <h3>წაშლა</h3>
