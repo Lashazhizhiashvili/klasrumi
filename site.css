@@ -1,0 +1,57 @@
+/* The website's own bits on top of dash.css (the extension's stylesheet). */
+#view{max-width:1240px}
+.pad{padding:22px 24px}
+.pad h2{font-size:20px;font-weight:800;margin-bottom:10px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.hint.shared{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.hint.shared input{margin-top:3px;accent-color:var(--acc,#E6007E)}
+.signin{max-width:520px}
+.signin .addf-2{margin-top:4px}
+.home-note{font-size:14px;color:var(--mut)}
+.cgrid{height:auto;grid-auto-rows:auto;align-items:start}
+.csec-b{overflow:visible}
+.hero .count b{font-size:34px}
+
+/* remove a course added on the web */
+.x-rm{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}
+.x-rm:hover{background:var(--soft);color:var(--ink)}
+
+/* add a course */
+.addc{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.addc .addf{width:100%;max-width:520px}
+.pick{display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px;max-height:320px;overflow:auto}
+.pick button{text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--field);background:var(--card);color:var(--ink);font-weight:700}
+.pick button:hover{border-color:var(--blue)}
+.pick small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+
+/* lecturer: each course's quizzes and homework, one line each */
+/* a course card is at most 600px wide; it holds a name and a date, no more */
+.teach{max-width:calc(var(--cols)*600px)}
+.lt{list-style:none;margin:0;padding:0 0 6px}
+.lt li{display:flex;align-items:center;gap:10px;padding:9px 18px;border-top:1px solid var(--line2)}
+.lt li:first-child{border-top:0}
+.lt .n{flex:1;min-width:0}
+.lt .n b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.lt .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.lt .r>div{display:flex;align-items:center;gap:8px}
+.lt .when{text-align:right;font-size:13px;font-weight:700;color:var(--ink2)}
+.lt li.past .when{color:var(--mut);font-weight:500}
+.lt .n i{display:block;font-style:normal;font-size:13px;color:var(--mut);white-space:pre-wrap;margin-top:2px}
+.lt .chip{min-width:0;padding:4px 10px;font-size:13px;border-radius:8px}
+.lt li.past .n b{color:var(--mut);font-weight:500}
+.set{flex:none;border:1px solid var(--line);background:var(--card);color:var(--blue-d);font:inherit;font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.set:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.set.on{color:var(--ink2)}
+@media(max-width:480px){.lt li{gap:8px;padding:9px 14px}.lt .r>div{gap:6px}.lt .chip{padding:4px 7px;font-size:12px}.lt .set{padding:4px 9px;font-size:12px}}
+.more{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px 14px}
+.more .set{color:var(--mut)}
+
+/* the date dialog: chips for the kind, the day and the time */
+.dlg .sub2{margin:-4px 0 14px;font-size:14px;color:var(--mut)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts .fbtn{height:34px;padding:0 12px;font-size:14px}
+[data-theme=dark] .fbtn{background:var(--card);border-color:var(--field)}
+.addf textarea{min-height:70px;border:1px solid var(--field);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:400;width:100%;resize:vertical}
+.dlg-del{margin-right:auto;border:0;background:none;color:#D92D3A;font:inherit;font-weight:700;cursor:pointer;padding:0 4px}
+.fl{display:grid;gap:5px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.btn-main:disabled{opacity:.45;cursor:not-allowed}
+#df .addf-2{align-items:end}

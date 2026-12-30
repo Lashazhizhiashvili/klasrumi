@@ -1,0 +1,72 @@
+<!-- Built from extension/dashboard.html by extension/tools/build-site.js. Do not edit here. -->
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>კლასრუმი</title>
+<link rel="icon" href="icon512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon512.png">
+<meta name="robots" content="noindex">
+<style>#notiBtn{display:none!important}</style>
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="src/themes.css">
+<link rel="stylesheet" href="src/look.css">
+<link rel="stylesheet" href="src/klass.css">
+<link rel="stylesheet" href="src/motion.css">
+<script src="src/cloud.js"></script>
+<script src="web-shim.js"></script>
+<script src="push.js"></script>
+<script src="src/prefs.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="მთავარი მენიუ" data-en-label="Main menu">
+    <a class="logo" href="#/home">
+      <span class="mark"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 72 72"><rect width="72" height="72" rx="18" fill="#E6007E"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="36" r="25" stroke-width="5" stroke-opacity=".3"/><circle cx="36" cy="36" r="25" stroke-width="5" stroke-dasharray="118 157" transform="rotate(-90 36 36)"/><polyline points="24,30 36,38 48,30" stroke-width="5.5"/><polyline points="24,40 36,48 48,40" stroke-width="5.5" stroke-opacity=".6"/></g></svg></span>
+      <span data-en="Klasrumi">კლასრუმი</span>
+    </a>
+    <div class="links">
+      <a href="#/home" data-tab="home"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M11 3.600a1.600 1.600 0 0 1 2 0l8 6.400a1.600 1.600 0 0 1 .6 1.200V20a1.500 1.500 0 0 1-1.500 1.500H15V15H9v6.500H3.900A1.500 1.500 0 0 1 2.400 20v-8.800a1.600 1.600 0 0 1 .6-1.200z"/></svg><span data-en="Home">მთავარი</span></a>
+      <a href="#/schedule" data-tab="schedule"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.500 3h15A2.500 2.500 0 0 1 22 5.500V8H2V5.500A2.500 2.500 0 0 1 4.500 3zM2 10h5.500v4.500H2zM9.500 10h5v4.500h-5zM16.500 10H22v4.500h-5.500zM2 16.500h5.500V21h-3A2.500 2.500 0 0 1 2 18.500zM9.500 16.500h5V21h-5zM16.500 16.500H22v2a2.500 2.500 0 0 1-2.500 2.500h-3z"/></svg><span data-en="Schedule">ცხრილი</span></a>
+      <a href="#/gpa" data-tab="gpa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13.500A1.500 1.500 0 0 1 4.500 12h2A1.500 1.500 0 0 1 8 13.500v6A1.500 1.500 0 0 1 6.500 21h-2A1.500 1.500 0 0 1 3 19.500zM9.500 9A1.500 1.500 0 0 1 11 7.500h2A1.500 1.500 0 0 1 14.500 9v10.500A1.500 1.500 0 0 1 13 21h-2a1.500 1.500 0 0 1-1.500-1.500zM16 4.500A1.500 1.500 0 0 1 17.500 3h2A1.500 1.500 0 0 1 21 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-2a1.500 1.500 0 0 1-1.500-1.500z"/></svg><span>GPA</span></a>
+      <a href="#/chat" data-tab="chat"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8.500l-4.900 3.700A1 1 0 0 1 4 20.900V17.800A3 3 0 0 1 2 15V6a3 3 0 0 1 3-3zM7 7.500v2h10v-2zM7 11.500v2h6.500v-2z"/></svg><span data-en="Chat">ჩატი</span><i class="kl-n" id="chatN" hidden></i></a>
+    </div>
+    <div class="prefs">
+      <button class="th-btn" id="themeBtn" type="button" aria-haspopup="dialog"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2.500a9.500 9.500 0 1 0 0 19c1.900 0 2.800-1.300 2.800-2.700 0-1.500-1-1.800-1-2.900 0-.8.6-1.300 1.600-1.300H18a4 4 0 0 0 4-4c0-4.700-4.500-8.100-10-8.100zM5.500 12a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0zM8 7.500a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0zM13.500 7.500a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0z"/></svg><span data-en="Theme">თემა</span></button>
+      <button class="pref" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="ენა: English" data-en-label="Language: English"><span class="sw" aria-hidden="true"><i></i><b>GE</b><b>EN</b></span></button>
+    </div>
+    <div class="syncbox">
+      <p id="syncLine"></p>
+      <div class="sync-acts">
+        <button class="btn-line gm-btn" id="notiBtn" type="button" aria-haspopup="dialog"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2.500A6.500 6.500 0 0 0 5.500 9c0 4.800-1.600 6.200-2.300 6.900a1 1 0 0 0 .7 1.700h16.200a1 1 0 0 0 .7-1.700c-.7-.7-2.300-2.100-2.300-6.900A6.500 6.500 0 0 0 12 2.500zM9 19.300h6a3 3 0 0 1-6 0z"/></svg><span class="gm-txt"><span class="gm-long" data-en="Notifications">ნოტიფიკაციები</span><span class="gm-state" id="notiState">გამორთულია</span></span></button>
+        <button class="btn-line gm-btn" id="gcBtn" type="button" aria-haspopup="dialog" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1.500 8.500 12 14l8.500-4.450V16h2V8.500zM5 12.300V16c0 1.700 3.100 3.500 7 3.500s7-1.800 7-3.500v-3.700l-7 3.700z"/></svg><span class="gm-txt"><span class="gm-long">Google Classroom</span><span class="gm-state" id="gcState"></span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <p class="banner" id="banner" hidden></p>
+    <div id="view"></div>
+  </main>
+</div>
+<a class="old-classroom" href="https://classroom.btu.edu.ge/ge/student/me/courses" data-en="Original Classroom">ძველი Classroom</a>
+<dialog class="dlg" id="notiDlg" aria-labelledby="ntTitle"></dialog>
+<dialog class="dlg" id="gcDlg" aria-labelledby="gcTitle"></dialog>
+
+<script src="src/parse.js"></script>
+<script src="src/owner.js"></script>
+<script src="src/sync.js"></script>
+<script src="src/model.js"></script>
+<script src="src/config.js"></script>
+<script src="web-config.js"></script>
+<script src="src/gmail.js"></script>
+<script src="src/gclass.js"></script>
+<script src="src/board.js"></script>
+<script src="src/themes.js"></script>
+<script src="src/klass.js"></script>
+<script src="src/motion.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

@@ -7,23 +7,24 @@
 <meta name="description" content="Privacy policy of Klasrumi, a browser extension for BTU Classroom: what data it reads, how Google user data from the optional Gmail reminders is used, where everything is stored and how to delete it.">
 <link rel="icon" href="icon512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Sans+Georgian:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5c6370,#a3a9b4);--line:light-dark(#e6e8ec,#2a2d34);--pink:light-dark(#c4006b,#ff4fa8);--box:light-dark(#fdf0f6,#2a1622)}
+:root{color-scheme:light dark;--bg:light-dark(#FBFCFC,#232627);--ink:light-dark(#1B2D33,#F1F3F3);--mut:light-dark(#53676E,#A4ABAD);--line:light-dark(#D3DFE1,#3B4042);--field:light-dark(#A9BEC2,#5B6265);--soft:light-dark(#DFEAEB,#2D3133);--act:#E6007E;--act-h:#C4006B;--act-ink:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 system-ui,'Noto Sans Georgian',sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 'Noto Sans','Noto Sans Georgian',system-ui,sans-serif;overflow-x:clip}
 main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,18px) 64px}
 header{display:flex;gap:16px;align-items:center;margin-bottom:20px}
 header img{flex:none;width:56px;height:56px;border-radius:13px}
 h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0}
 .sub{margin:4px 0 0;color:var(--mut);font-size:14px}
 nav{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 24px;font-size:14px}
-.key{background:var(--box);border-radius:12px;padding:16px 20px;margin:0 0 28px;font-weight:700}
+.key{background:var(--soft);border-radius:12px;padding:16px 20px;margin:0 0 28px}
 h2{font-size:21px;margin:36px 0 8px;line-height:1.25}
 h3{font-size:17px;margin:20px 0 4px}
 p,li{max-width:68ch}
 ul{padding-left:1.3em}li{margin:4px 0}
-a{color:var(--pink)}
+a{color:var(--ink);text-decoration-color:var(--field);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
 table{border-collapse:collapse;margin:8px 0 0;width:100%}
 th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-top:1px solid var(--line);font-size:15.5px}
 code{font-size:14px}
@@ -35,12 +36,12 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
 <main>
 <header>
   <img src="icon512.png" alt="Klasrumi logo">
-  <div><h1>Klasrumi Privacy Policy</h1><p class="sub">Effective date: 11 December 2026</p></div>
+  <div><h1>Klasrumi Privacy Policy</h1><p class="sub">Effective date: 30 December 2026</p></div>
 </header>
 <nav aria-label="Page"><a href="./">← Klasrumi home</a><a href="#en">English</a><a href="#ka">ქართული</a></nav>
 
 <section id="en" lang="en">
-<p class="key">In short: Klasrumi reads only your own pages on BTU Classroom and keeps that data in your own browser. If you turn on the optional Gmail reminders, Klasrumi uses Google only to send reminder e-mails from your Gmail account to your own address. It never reads your mail. If you choose to use the optional Students Notes board, the posts you write, your Google name and which courses you take are stored on Klasrumi's server so other students of your courses can read your posts.</p>
+<p class="key">In short: Klasrumi reads only your own pages on BTU Classroom and keeps that data in your own browser. If you turn on the optional Gmail reminders, Klasrumi uses Google only to send reminder e-mails from your Gmail account to your own address. It never reads your mail. If you sign in to Klasrumi with your BTU Google account (to use the website on your phone or another computer, or the subject chats), a copy of your own Classroom data is kept on Klasrumi's server so the website can show it to you, and only to you. Signing in also places you in the group chat of each of your courses: your Google name is shown there to the other students of that course and, with your group, to your own lecturer. Your BTU e-mail address is shown to the other students of your courses too, once the page has told you so. Chat messages you write can be read by the other students of that course, and private messages between you and your lecturer can be read only by the two of you.</p>
 
 <h2>1. Who we are and what this policy covers</h2>
 <p>Klasrumi is a free browser extension for students of BTU (Business and Technology University, Tbilisi). It shows a student's deadlines, timetable, exams, grades and lecturers' messages from BTU Classroom (classroom.btu.edu.ge) on one page and reminds them before deadlines. It is an independent project made by a BTU student and is not affiliated with BTU. This policy covers the Klasrumi extension and this website. It explains what information Klasrumi accesses, how it is used, stored, shared and deleted, and how to contact us.</p>
@@ -51,31 +52,52 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
 <ul>
   <li>your courses, grades, groups and course materials;</li>
   <li>your timetable and the exam schedule;</li>
+  <li>from your study card (სასწავლო ბარათი), only your GPA and the number of courses it is the average of, for the GPA page. The rest of that page (such as your ID number and date of birth) is not kept;</li>
   <li>messages from your lecturers from the last 90 days;</li>
   <li>your lecturers' work e-mail addresses from their Classroom profiles.</li>
 </ul>
 <p>It only reads (HTTP GET requests). It never submits forms, never changes your group, and never writes anything to BTU Classroom. It does not store other students' names. It never asks for or sees your password; you sign in on BTU's and Google's own pages.</p>
 <h3>b) Information you enter</h3>
-<p>Quizzes or homework you add by hand, homework you mark as sent, and your settings (language, theme).</p>
+<p>Quizzes or homework you add by hand, homework you mark as sent, your GPA so far if you type it in, and your settings (language, theme).</p>
 <h3>c) Google user data (only if you turn on Gmail reminders)</h3>
-<p>Gmail reminders are off by default. If you turn them on, Google asks for your consent to these permissions:</p>
+<p>Klasrumi suggests turning Gmail reminders on the first time you use it (the Notifications window), but nothing is sent until you press "Turn on" and agree in Google's own window. Google asks for your consent to these permissions:</p>
 <table>
   <tr><th>Google permission (scope)</th><th>Data accessed</th><th>Why</th></tr>
   <tr><td><code>openid</code>, <code>email</code></td><td>Your Google account's e-mail address</td><td>To know your address, which is the only recipient of your reminders.</td></tr>
   <tr><td><code>gmail.send</code></td><td>Permission to send e-mail from your account. Klasrumi gets no access to your existing mail.</td><td>To send you reminder e-mails.</td></tr>
 </table>
-<p>Klasrumi does not request any permission to read, search, modify or delete your mail, contacts, files or any other Google data.</p>
-<h3>d) Students Notes board (only if you sign in to it)</h3>
-<p>Students Notes is an optional message board: one board per course and lecturer. It is off until you open it and sign in with Google. Only BTU accounts (addresses ending in @btu.edu.ge) can sign in. Signing in uses the <code>openid</code>, <code>email</code> and <code>profile</code> permissions to confirm your Google account. When you use the board, Klasrumi's server receives and stores:</p>
+<p>For Gmail reminders, Klasrumi does not request any permission to read, search, modify or delete your mail, contacts, files or any other Google data.</p>
+<h3>d) Subject chats (only if you sign in to Klasrumi)</h3>
+<p>Only BTU accounts (addresses ending in @btu.edu.ge) can sign in. Signing in uses the <code>openid</code>, <code>email</code> and <code>profile</code> permissions to confirm your Google account. Klasrumi's server then receives and stores:</p>
 <ul>
-  <li>your Google account's ID number and name (your e-mail address is checked to confirm it is a BTU address, but not stored);</li>
-  <li>which of your courses you take this semester and the name of your lecturer in each (as shown on your own Classroom pages), so the server knows which boards you may read and where you may write;</li>
-  <li>the posts you write, with their time, and whether you chose to post anonymously.</li>
+  <li>your Google account's ID number and name (your e-mail address is checked to confirm it is a BTU address);</li>
+  <li>for students, your BTU e-mail address, which shows next to your name to the other students of your courses. It is stored from the moment you sign in on a page that says so. If you signed in earlier, the chat tells you first, and it is stored only when you press the button to open the chat. To have it removed, ask us (section 11);</li>
+  <li>which of your courses you take this semester, your group and the name of your lecturer in each (as shown on your own Classroom pages). This places you in your chats by itself;</li>
+  <li>the chat messages you write, with their time, the last message you have seen in each chat, and any message you report;</li>
+  <li>comments you wrote under your lecturer's class posts (class pages were removed on 30 December 2026; what was written there is still stored until you ask us to erase it), and private messages between you and your lecturer, with their time and the last one each of you has seen.</li>
 </ul>
-<p>Your posts are shown to other students who use the board and take the same course. Your name is shown on a post unless you choose "anonymous". Anonymous posts show no name to other students, but the server still records which account wrote them so abuse can be stopped.</p>
+<p>Who can see what: each course has one chat for all its students, whatever their group. Its members see each other's names and messages, and BTU e-mail addresses; lecturers are not in it. In versions of the extension older than 0.5.48, which still have class pages, students of the same lecturer in a course see each other's comments under the lecturer's posts (and, in version 0.5.39, a list of names and groups). Your lecturer sees the names and groups of their own students who signed in to Klasrumi, and can write to any of them privately; the student can then answer. Private messages are shown only to that student and that lecturer. For lecturers, the server stores what they post and shows it to their students. If you report a chat message, the developer can read it, remove it and block its author.</p>
+<p>Posts written earlier on the former Students Notes board, which these chats replaced, are shown only in older versions of the extension.</p>
 <h3>e) Lecturer deadlines and the website (only if you use them)</h3>
 <p>Lecturers can post quiz and homework dates on Klasrumi's lecturer page (lecturer.html), signing in with their BTU Google account in the same way. For a lecturer, the server stores their Google account ID, name and BTU e-mail address (only so the developer can confirm they are a lecturer), the name they use in Classroom, and the deadlines they post (course, title, date, time and an optional note). Those deadlines are shown to the students whose Classroom lists that lecturer for that course.</p>
-<p>Students on a computer without the extension can see those deadlines on Klasrumi's website (app.html) by signing in with their BTU Google account. The server stores the courses they pick there (course and lecturer). On the website, the sign-in is kept only until the browser is closed. If you use the extension's board, the names of your courses are stored too, so the website and the lecturer page can show them.</p>
+<p>Students on a computer without the extension can see those deadlines on Klasrumi's website (app.html) by signing in with their BTU Google account. The server stores the courses they pick there (course and lecturer). On the website, the sign-in stays on that device until you sign out. On a university or someone else's computer, press "Sign out" when you finish. If you sign in to Klasrumi in the extension, the names of your courses are stored too, so the website and the lecturer page can show them.</p>
+<h3>f) Your data on the website (only if you sign in to Klasrumi)</h3>
+<p>If you sign in to Klasrumi with your BTU Google account in the extension, the extension also saves a copy of what it read from your own Classroom pages on Klasrumi's server, so that you can open the same page on klasrumi.pages.dev from your phone or any computer. That copy contains your courses, groups, grades, timetable, exam schedule, your lecturers' messages from the last 90 days, the lecturers' names and work e-mail addresses, and the marks you made (homework marked as sent, dates you added). It is updated each time the extension refreshes. To make sure the copy goes only to your own account, the extension reads your name and BTU e-mail address from your Classroom profile page and compares the address with the account signed in to Klasrumi. If they differ, it uploads nothing and signs that account out. The name and address read this way stay in your browser; nothing else on that page is kept or sent.</p>
+<p>Only you can read your copy: the website shows it only after you sign in with the same Google account. Parts that are the same for every student of a course (for example a course's name, its timetable or a lecturer's message) are stored once and shared between those students' copies, but each student can read only the parts their own copy uses. Nobody else, including lecturers and other students, can see your grades or your copy. If you never sign in to Klasrumi, nothing is uploaded.</p>
+
+<h3>g) Notifications (only if you turn them on)</h3>
+<p>On klasrumi.pages.dev you can turn on notifications, which tell you when a lecturer posts or changes a quiz or homework date or writes to you privately, and remind you 24 hours and 3 hours before each deadline. The server then stores the address your browser's notification service (Google, Apple, Mozilla or Microsoft) gives that browser, its encryption keys and your chosen language, and which notifications you have switched on. If you sign in to Klasrumi, the server also keeps the list of your coming deadlines (course, title, date and time) to send these reminders from. The list is replaced when your deadlines change, and past ones are deleted within a day. Each notification holds the course name, the title, the date and, for a new date, the lecturer's message. A notification about a private message never contains the message. It is encrypted for your browser, so the notification service that delivers it cannot read it. Turning notifications off deletes that address from the server. So does signing out on a computer. A phone keeps getting notifications after you sign out, until you turn them off.</p>
+
+<h3>h) Google Classroom (only if you connect it)</h3>
+<p>Some lecturers post their homework on Google Classroom. If you press "Connect" in the Google Classroom window of the extension and agree in Google's own window, Klasrumi reads it with these read-only permissions. For now this is being tested and is offered only in a test copy of the extension.</p>
+<table>
+  <tr><th>Google permission (scope)</th><th>Data accessed</th><th>Why</th></tr>
+  <tr><td><code>openid</code>, <code>email</code></td><td>Your Google account's e-mail address</td><td>To make sure it is the same person as in BTU Classroom.</td></tr>
+  <tr><td><code>classroom.courses.readonly</code></td><td>The Google Classroom courses you are in</td><td>To know where to look and to show the course's name.</td></tr>
+  <tr><td><code>classroom.coursework.me.readonly</code></td><td>The assignments of those courses and your own submissions (Google includes your grades in them)</td><td>To show due dates and to tell which work you have turned in.</td></tr>
+  <tr><td><code>classroom.announcements.readonly</code></td><td>Your teachers' announcements in those courses</td><td>To find quiz and homework dates written in them.</td></tr>
+</table>
+<p>Klasrumi keeps only what has a date in this semester: the course's name, the title, the due date, a link, whether you turned it in and, for a date found in an announcement, the sentence it is in. It does not keep your grades, files, the other announcements or anything about other students, and it cannot change anything in Google Classroom. The kept list is stored in your browser. If you are signed in to Klasrumi, it is also part of your own copy on Klasrumi's server (section 2f), so you see these dates on your phone, and of the list your reminders are sent from (section 2g). If Gmail reminders are on, these dates are in your reminder e-mails too. "Disconnect" cancels the permission with Google and removes the list from your browser, and from your copy on the server at its next update.</p>
 
 <h2>3. How the information is used</h2>
 <ul>
@@ -84,45 +106,47 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
   <li>The <code>gmail.send</code> permission is used only to send you, at your own address, an e-mail about a new assignment and a reminder 24 hours and 3 hours before a deadline. Each e-mail contains the assignment's title, course, due date and a link to BTU Classroom.</li>
 </ul>
 <ul>
-  <li>Students Notes data is used only to run the board: to show your posts to students of the same course, to decide which boards you can read and write on, and to stop spam and abuse (limits on how often you can post, removing abusive posts, and blocking accounts that break the rules).</li>
+  <li>Chat data is used only to run the chats: to show messages, names and BTU e-mail addresses to the people listed in section 2d, to decide which chats are yours, and to stop spam and abuse (limits on how often you can write, removing abusive messages, and blocking accounts that break the rules).</li>
 </ul>
 <p>Klasrumi does not use any of this information for advertising, profiling, analytics, selling, or training or running AI or machine-learning models. It does not create or send any other content. Klasrumi has no AI features, never generates images, and does not use Google APIs to create AI-generated imagery of any kind, including non-consensual intimate imagery (NCII).</p>
 
 <h2>4. Limited Use of Google user data</h2>
 <p>Klasrumi's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. In particular:</p>
 <ul>
-  <li>Google user data is used only to provide the Gmail reminders you turned on.</li>
-  <li>It is not transferred to anyone, except as needed to send your e-mail through Google's Gmail service, to comply with law, or with your explicit consent.</li>
+  <li>Google user data is used only to provide what you turned on: the Gmail reminders, and showing and reminding you of your Google Classroom dates.</li>
+  <li>It is not transferred to anyone, except as needed to send your e-mail through Google's Gmail service, to keep your Google Classroom dates in your own copy on Klasrumi's server if you are signed in to Klasrumi, to comply with law, or with your explicit consent.</li>
   <li>It is not used for advertising, is not sold, and is not used to determine credit-worthiness or for lending.</li>
-  <li>No human reads it. The developer has no access to it at all, because it never leaves your browser.</li>
+  <li>No human reads it. Google data used for Gmail reminders never leaves your browser. Google Classroom dates are on Klasrumi's server only if you are signed in to Klasrumi, and are shown only to you.</li>
 </ul>
 
 <h2>5. Where information is stored and how it is protected</h2>
 <ul>
-  <li>Everything is stored only on your own computer, in the browser's extension storage (<code>chrome.storage.local</code>), which other websites and extensions cannot read.</li>
+  <li>Unless you sign in to Klasrumi (section 2f), everything is stored only on your own computer, in the browser's extension storage (<code>chrome.storage.local</code>), which other websites and extensions cannot read.</li>
   <li>The Google access token is kept only in the browser's temporary memory (<code>chrome.storage.session</code>) and is erased when the browser closes. Your Google e-mail address and any reminders still waiting to be sent are stored locally.</li>
-  <li>Your Classroom data, reminders and settings never leave your browser. The only data on Klasrumi's server is Students Notes, lecturer-deadline and website data (sections 2d and 2e), and only if you use them.</li>
+  <li>Your Gmail reminders never leave your browser, except the reminder e-mails themselves; Google Classroom dates only as described in section 2h. The only data on Klasrumi's server is chat and class data, lecturer-deadline and website data, the copy of your Classroom data, your list of coming deadlines and, if you turn notifications on, your browser's notification address (sections 2d to 2g), and only if you sign in to Klasrumi.</li>
   <li>Klasrumi's server runs on Cloudflare Workers with a Cloudflare D1 database. Board sessions are stored only as a one-way hash, and only the developer can manage the server.</li>
-  <li>Klasrumi connects only to classroom.btu.edu.ge, Google's sign-in and (if reminders are on) Gmail services, and, for the board, its own server at klasrumi-api.lasha-zhizhiashvili1.workers.dev. All connections use HTTPS.</li>
+  <li>Klasrumi connects only to classroom.btu.edu.ge, Google's sign-in and (if you turn them on) Gmail and Google Classroom services, and, once you sign in to Klasrumi, its own server at klasrumi-api.lasha-zhizhiashvili1.workers.dev. If you turn notifications on, that server sends them through your browser's notification service. All connections use HTTPS.</li>
   <li>Klasrumi uses no analytics, no tracking, no ads and no third-party code.</li>
 </ul>
 
 <h2>6. Sharing and disclosure</h2>
-<p>We do not sell, rent or disclose your information to anyone. Your data does not leave your browser, except: requests to BTU Classroom to read your own pages; if you turn on Gmail reminders, the reminder e-mails sent through Gmail from your account to your own address; and, if you use Students Notes, the board data in section 2d, which is stored by Cloudflare as our hosting provider and whose posts (with your name, unless anonymous) are shown to other students of the same course.</p>
+<p>We do not sell, rent or disclose your information to anyone. Your data does not leave your browser, except: requests to BTU Classroom to read your own pages; if you turn on Gmail reminders, the reminder e-mails sent through Gmail from your account to your own address; and, if you sign in to Klasrumi, the data in sections 2d to 2f, which is stored by Cloudflare as our hosting provider. Of that, only your name and group, your BTU e-mail address (to students of your courses), your chat messages, private messages with your lecturer, class comments and lecturers' posts are shown to other people, as section 2d describes; your Classroom copy is shown only to you.</p>
 
 <h2>7. Retention and deletion</h2>
 <ul>
   <li>Lecturers' messages are kept for 90 days; older ones are dropped on the next refresh. Other Classroom data is replaced each time Klasrumi refreshes.</li>
   <li>The Google access token is erased when you close the browser or turn Gmail reminders off.</li>
   <li>Turning Gmail reminders off revokes Klasrumi's access with Google and removes your stored e-mail address and pending reminders.</li>
+  <li>Disconnecting Google Classroom revokes that access and removes the dates it brought.</li>
   <li>Removing the extension deletes all of its stored data from your browser.</li>
   <li>You can also remove Klasrumi's Google access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
 </ul>
 <ul>
-  <li>Students Notes: you can delete any of your posts at any time. Posts stay on the board until you or the developer remove them. Your list of courses is replaced each time you open the board. Board sign-ins expire after 60 days, and you can sign out at any time.</li>
-  <li>To have all your Students Notes data deleted (your posts, name and courses), open an issue on GitHub (see Contact) or use the Chrome Web Store Support tab.</li>
+  <li>Chats: you can delete any of your messages at any time; the others then no longer see it. The server keeps deleted messages, marked as deleted, so abuse can be checked; ask us to erase them (section 11). Your list of courses is replaced when it changes in Classroom. Sign-ins expire after 60 days, and you can sign out at any time.</li>
+  <li>Your Classroom copy on the server (section 2f) is replaced each time the extension refreshes. Parts no student's copy uses any more are deleted within a day.</li>
+  <li>To have all your data on the server deleted (your Classroom copy, posts, name and courses), open an issue on GitHub (see Contact) or use the Chrome Web Store Support tab.</li>
 </ul>
-<p>Apart from Students Notes data, the developer never receives your data, so there is nothing else stored on our side to delete.</p>
+<p>If you never sign in to Klasrumi, the developer never receives your data, so there is nothing stored on our side to delete.</p>
 
 <h2>8. Browser permissions the extension uses</h2>
 <table>
@@ -132,7 +156,7 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
   <tr><td><code>alarms</code>, <code>background</code></td><td>To refresh and check deadlines on a timer, also when the Klasrumi page is closed.</td></tr>
   <tr><td><code>notifications</code></td><td>To show deadline reminders.</td></tr>
   <tr><td><code>offscreen</code></td><td>To read Classroom pages in the background.</td></tr>
-  <tr><td><code>identity</code> (optional)</td><td>Asked only when you turn on Gmail reminders or sign in to Students Notes, to show Google's sign-in and consent screen.</td></tr>
+  <tr><td><code>identity</code></td><td>Used only when you sign in to Klasrumi ("Notifications" or Chat), open the chats for the first time turn on Gmail reminders or connect Google Classroom, to show Google's own sign-in and consent screen.</td></tr>
 </table>
 
 <h2>9. Children</h2>
@@ -149,18 +173,25 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
 
 <section id="ka" lang="ka">
 <h2>Klasrumi (კლასრუმი): კონფიდენციალურობის პოლიტიკა</h2>
-<p class="key">მოკლედ: კლასრუმი კითხულობს მხოლოდ შენს საკუთარ გვერდებს BTU Classroom-ზე და ამ მონაცემებს ინახავს მხოლოდ შენს ბრაუზერში. თუ „სტუდენტების ჩანაწერებს“ გამოიყენებ, შენი პოსტები, Google-ის სახელი და შენი საგნები კლასრუმის სერვერზე ინახება, რომ შენი საგნების სხვა სტუდენტებმა წაიკითხონ. თუ თავად ჩართავ Gmail-ის შეხსენებებს, Google-ს იყენებს მხოლოდ იმისთვის, რომ შენივე Gmail-იდან შენსავე მისამართზე გამოგიგზავნოს შეხსენება. შენს წერილებს ვერ კითხულობს.</p>
+<p class="key">მოკლედ: კლასრუმი კითხულობს მხოლოდ შენს საკუთარ გვერდებს BTU Classroom-ზე და ამ მონაცემებს ინახავს მხოლოდ შენს ბრაუზერში. თუ კლასრუმში BTU-ს ანგარიშით შეხვალ, თითო საგნის ჩატში თავისით ჩაემატები: შენს სახელს შენი საგნის სტუდენტები და ლექტორი ხედავენ, BTU-ს მეილს კი სტუდენტები, ჩატის მესიჯებს ამ საგნის სტუდენტები, ლექტორთან პირად მიწერას კი მხოლოდ შენ და ის ლექტორი. თუ თავად ჩართავ Gmail-ის შეხსენებებს, Google-ს იყენებს მხოლოდ იმისთვის, რომ შენივე Gmail-იდან შენსავე მისამართზე გამოგიგზავნოს შეხსენება. შენს წერილებს ვერ კითხულობს. თუ კლასრუმში BTU-ს ანგარიშით შეხვალ, შენი Classroom-ის მონაცემების ასლი სერვერზე ინახება, რომ ტელეფონიდან ან სხვა კომპიუტერიდან klasrumi.pages.dev-ზე ნახო. მას მხოლოდ შენ ხედავ.</p>
 <h3>რას კითხულობს</h3>
-<p>როცა BTU Classroom-ში შესული ხარ, შენივე სესიით კითხულობს: კურსებს, ქულებს, ჯგუფებს და მასალებს; ცხრილს და გამოცდების სიას; ლექტორების შეტყობინებებს (ბოლო 90 დღის); ლექტორების სამსახურებრივ ელფოსტას. მხოლოდ კითხულობს, Classroom-ში არაფერს წერს და ცვლის. სხვა სტუდენტების სახელებს არ ინახავს. პაროლს არ ითხოვს.</p>
+<p>როცა BTU Classroom-ში შესული ხარ, შენივე სესიით კითხულობს: კურსებს, ქულებს, ჯგუფებს და მასალებს; ცხრილს და გამოცდების სიას; სასწავლო ბარათიდან მხოლოდ GPA-ს და ჩაბარებული საგნების რაოდენობას (პირად ნომერსა და დაბადების თარიღს არ ინახავს); ლექტორების შეტყობინებებს (ბოლო 90 დღის); ლექტორების სამსახურებრივ ელფოსტას. მხოლოდ კითხულობს, Classroom-ში არაფერს წერს და ცვლის. სხვა სტუდენტების სახელებს არ ინახავს. პაროლს არ ითხოვს.</p>
 <h3>Gmail-ის შეხსენებები და Google-ის მონაცემები</h3>
-<p>გამორთულია, სანამ თავად არ ჩართავ. ჩართვისას Google გთხოვს ორ ნებართვას: შენი ელფოსტის მისამართის ნახვა (<code>email</code>) და შენი სახელით წერილის გაგზავნა (<code>gmail.send</code>). კლასრუმი შენსავე მისამართზე გიგზავნის წერილს ახალ დავალებაზე და შეხსენებას ვადამდე 24 და 3 საათით ადრე. შენს წერილებს ვერ კითხულობს და სხვას ვერ სწერს. Google-ის მონაცემებს არ იყენებს რეკლამისთვის, არ ყიდის, არავის უზიარებს და არ იყენებს ხელოვნური ინტელექტისთვის.</p>
+<p>კლასრუმი პირველად გახსნისას გთავაზობს ჩართვას („ნოტიფიკაციების“ ფანჯარა), მაგრამ არაფერი იგზავნება, სანამ „ჩართვას“ არ დააჭერ და Google-ის ფანჯარაში არ დაეთანხმები. ჩართვისას Google გთხოვს ორ ნებართვას: შენი ელფოსტის მისამართის ნახვა (<code>email</code>) და შენი სახელით წერილის გაგზავნა (<code>gmail.send</code>). კლასრუმი შენსავე მისამართზე გიგზავნის წერილს ახალ დავალებაზე და შეხსენებას ვადამდე 24 და 3 საათით ადრე. შენს წერილებს ვერ კითხულობს და სხვას ვერ სწერს. Google-ის მონაცემებს არ იყენებს რეკლამისთვის, არ ყიდის, არავის უზიარებს და არ იყენებს ხელოვნური ინტელექტისთვის.</p>
 <p>კლასრუმის მიერ Google API-დან მიღებული ინფორმაციის გამოყენება და გადაცემა შეესაბამება <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>-ს, მათ შორის Limited Use მოთხოვნებს.</p>
-<h3>სტუდენტების ჩანაწერები (დაფა)</h3>
-<p>არასავალდებულოა და ჩაირთვება მხოლოდ მაშინ, როცა დაფაზე BTU-ს Google-ის ანგარიშით (@btu.edu.ge) შეხვალ (<code>openid</code>, <code>email</code>, <code>profile</code>). სერვერზე ინახება: შენი Google-ის ანგარიშის ნომერი და სახელი (ელფოსტა არა), რომელ საგნებს სწავლობ და ვინ არის შენი ლექტორი თითოეულში, და შენი პოსტები. შენს პოსტებს ხედავენ იმავე საგნის სტუდენტები; სახელი ჩანს, თუ „ანონიმურად“ არ აირჩევ. ანონიმური პოსტის ავტორს სხვები ვერ ხედავენ, მაგრამ სერვერმა იცის, რომ ბოროტად გამოყენება შეჩერდეს. სერვერი მუშაობს Cloudflare-ზე. შენი პოსტის წაშლა ნებისმიერ დროს შეგიძლია; ყველა მონაცემის წასაშლელად მოგვწერე GitHub-ზე.</p>
+<h3>Google Classroom (მხოლოდ თუ დააკავშირებ)</h3>
+<p>ზოგი ლექტორი დავალებებს Google Classroom-ში დებს. თუ გაფართოებაში „დაკავშირებას“ დააჭერ და Google-ის ფანჯარაში დაეთანხმები, კლასრუმი წაიკითხავს შენს კურსებს, დავალებებს (შენივე ჩაბარებებით) და ლექტორების განცხადებებს. ნებართვები მხოლოდ წასაკითხია: <code>classroom.courses.readonly</code>, <code>classroom.coursework.me.readonly</code>, <code>classroom.announcements.readonly</code>, და <code>email</code>, რომ შემოწმდეს, რომ იგივე ადამიანი ხარ. ახლა ეს ტესტირების ეტაპზეა და მხოლოდ სატესტო გაფართოებაშია.</p>
+<p>ინახება მხოლოდ ის, რასაც ამ სემესტრში თარიღი აქვს: კურსის სახელი, სათაური, ვადა, ბმული, ჩააბარე თუ არა და, თუ თარიღი განცხადებაში ეწერა, ის წინადადება. ქულები, ფაილები, სხვა განცხადებები და სხვა სტუდენტების მონაცემები არ ინახება. სია შენს ბრაუზერშია; თუ კლასრუმში შესული ხარ, შენს ასლშიც ინახება სერვერზე, რომ ტელეფონზე ნახო და შეხსენება მოგივიდეს. „გათიშვა“ აუქმებს ნებართვას და შლის სიას.</p>
+<h3>ჩატები</h3>
+<p>ჩაირთვება მხოლოდ მაშინ, როცა კლასრუმში BTU-ს Google-ის ანგარიშით (@btu.edu.ge) შეხვალ (<code>openid</code>, <code>email</code>, <code>profile</code>). სერვერზე ინახება: შენი Google-ის ანგარიშის ნომერი და სახელი და სტუდენტის BTU-ს მეილი (ინახება მას მერე, რაც შესვლისას ან ჩატის გახსნისას გვერდი გეტყვის, რომ მას ჯგუფელები ხედავენ, და გააგრძელებ; წასაშლელად მოგვწერე), რომელ საგნებს სწავლობ, შენი ჯგუფი და ლექტორი თითოეულში, ჩატის მესიჯები, ლექტორთან პირადი მესიჯები და კლასის პოსტებზე ადრე დაწერილი კომენტარები (კლასების გვერდი 2026 წლის 30 დეკემბერს მოიხსნა). თითო საგანს ერთი ჩატი აქვს ყველა ჯგუფის სტუდენტებისთვის; ლექტორები მასში არ არიან. წევრები ერთმანეთის სახელსა და BTU-ს მეილს ხედავენ. გაფართოების 0.5.48-ზე ძველ ვერსიებში, სადაც კლასები ჯერ კიდევ არის, ერთი ლექტორის სტუდენტები პოსტებზე ერთმანეთის კომენტარებსაც ხედავენ (0.5.39-ში სახელებისა და ჯგუფების სიასაც). ლექტორი ხედავს თავისი იმ სტუდენტების სახელსა და ჯგუფს, ვინც კლასრუმში შევიდა, და ნებისმიერს შეუძლია პირადად მისწეროს; სტუდენტი მერე პასუხობს. პირად მესიჯებს მხოლოდ ეს სტუდენტი და ლექტორი ხედავენ. დარეპორტებულ მესიჯს დეველოპერი წაიკითხავს და შეუძლია წაშალოს. შენს მესიჯებს ნებისმიერ დროს წაშლი: სხვები მათ აღარ ნახავენ, სერვერზე კი წაშლილად მონიშნული რჩება; სრულად წასაშლელად მოგვწერე.</p>
 <h3>ლექტორების დედლაინები და ვებგვერდი</h3>
-<p>ლექტორებს შეუძლიათ ქვიზებისა და დავალებების თარიღები ჩაწერონ კლასრუმის ლექტორის გვერდზე, BTU-ს Google ანგარიშით შესვლით. ლექტორისთვის სერვერზე ინახება: Google ანგარიშის ID, სახელი, BTU-ს ელფოსტა (მხოლოდ იმის დასადასტურებლად, რომ ლექტორია), სახელი Classroom-ში და მის მიერ დაწერილი დედლაინები. ეს დედლაინები ჩანს იმ სტუდენტებთან, ვისაც Classroom-ში ეს ლექტორი აქვს ამ საგანში. სტუდენტს, რომლის კომპიუტერზეც გაფართოება არ არის, შეუძლია ისინი კლასრუმის ვებგვერდზე (app.html) ნახოს BTU-ს ანგარიშით შესვლით; სერვერზე ინახება იქ არჩეული კურსები. ვებგვერდზე შესვლა ბრაუზერის დახურვამდე რჩება.</p>
+<p>ლექტორებს შეუძლიათ ქვიზებისა და დავალებების თარიღები ჩაწერონ კლასრუმის ლექტორის გვერდზე, BTU-ს Google ანგარიშით შესვლით. ლექტორისთვის სერვერზე ინახება: Google ანგარიშის ID, სახელი, BTU-ს ელფოსტა (მხოლოდ იმის დასადასტურებლად, რომ ლექტორია), სახელი Classroom-ში და მის მიერ დაწერილი დედლაინები. ეს დედლაინები ჩანს იმ სტუდენტებთან, ვისაც Classroom-ში ეს ლექტორი აქვს ამ საგანში. სტუდენტს, რომლის კომპიუტერზეც გაფართოება არ არის, შეუძლია ისინი კლასრუმის ვებგვერდზე (app.html) ნახოს BTU-ს ანგარიშით შესვლით; სერვერზე ინახება იქ არჩეული კურსები. ვებგვერდზე შესვლა იმ მოწყობილობაზე რჩება, სანამ არ გახვალ. უნივერსიტეტის ან სხვის კომპიუტერზე, როცა დაასრულებ, დააჭირე „გასვლას“.</p>
+<h2>შენი მონაცემები ვებგვერდზე</h2>
+<p>თუ გაფართოებაში კლასრუმის ანგარიშით შეხვალ, გაფართოება სერვერზე ინახავს იმის ასლს, რაც შენს Classroom-ში წაიკითხა: კურსები, ჯგუფები, ქულები, ცხრილი, გამოცდები, ლექტორების შეტყობინებები (ბოლო 90 დღის), ლექტორების სახელები და სამსახურებრივი ელფოსტა, და შენი მონიშვნები. ის ახლდება ყოველი განახლებისას. შენს ასლს მხოლოდ შენ ხედავ, იმავე Google ანგარიშით შესვლის შემდეგ; ლექტორები და სხვა სტუდენტები შენს ქულებს ვერ ხედავენ. ის, რაც კურსის ყველა სტუდენტისთვის ერთნაირია (მაგ. ცხრილი ან ლექტორის შეტყობინება), ერთხელ ინახება. თუ კლასრუმში არ შეხვალ, არაფერი იტვირთება. ყველაფრის წასაშლელად მოგვწერე GitHub-ზე ან Chrome Web Store-ის „მხარდაჭერის“ ჩანართში. რომ ასლი მხოლოდ შენს ანგარიშზე აიტვირთოს, გაფართოება შენი Classroom-ის პროფილიდან კითხულობს სახელსა და BTU-ს ელფოსტას და ადარებს კლასრუმში შესულ ანგარიშს. თუ არ ემთხვევა, არაფერს ტვირთავს და იმ ანგარიშიდან გამოდის. ეს სახელი და ელფოსტა შენს ბრაუზერში რჩება, იმ გვერდიდან სხვა არაფერი ინახება და არსად იგზავნება.</p>
+<h3>ნოტიფიკაციები (მხოლოდ თუ ჩართავ)</h3>
+<p>klasrumi.pages.dev-ზე შეგიძლია ჩართო ნოტიფიკაციები: მოგივა, როცა ლექტორი ქვიზის ან დავალების თარიღს დაწერს ან შეცვლის ან პირადად მოგწერს. მაშინ სერვერზე ინახება მისამართი, რომელსაც შენს ბრაუზერს მისი შეტყობინებების სერვისი (Google, Apple, Mozilla ან Microsoft) აძლევს, დაშიფვრის გასაღებები და არჩეული ენა. შეტყობინებაში წერია საგანი, სათაური, თარიღი და ლექტორის ტექსტი. პირადი მესიჯის ტექსტი შეტყობინებაში არ წერია. ის შენი ბრაუზერისთვის იშიფრება და გადამტანი სერვისი ვერ კითხულობს. გამორთვა ამ მისამართს სერვერიდან შლის. კომპიუტერზე „გასვლაც“ შლის. ტელეფონზე კი გასვლის შემდეგაც მოგივა, სანამ არ გამორთავ.</p>
 <h3>სად ინახება</h3>
-<p>Classroom-ის მონაცემები, შეხსენებები და პარამეტრები მხოლოდ შენს კომპიუტერზე, ბრაუზერის საცავში. Google-ის წვდომის ნიშანი (token) ინახება მხოლოდ დროებით მეხსიერებაში და იშლება ბრაუზერის დახურვისას. ანალიტიკა და რეკლამა არ არის.</p>
+<p>თუ კლასრუმში არ შესულხარ, Classroom-ის მონაცემები, შეხსენებები და პარამეტრები მხოლოდ შენს კომპიუტერზე, ბრაუზერის საცავში ინახება. Google-ის წვდომის ნიშანი (token) ინახება მხოლოდ დროებით მეხსიერებაში და იშლება ბრაუზერის დახურვისას. ანალიტიკა და რეკლამა არ არის.</p>
 <h3>წაშლა</h3>
 <p>Gmail-ის შეხსენებების გამორთვა აუქმებს წვდომას Google-თან და შლის შენახულ მისამართს. გაფართოების წაშლა შლის ყველა მონაცემს. წვდომის გაუქმება შეგიძლია <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>-ზეც.</p>
 <h3>კავშირი</h3>

@@ -1,0 +1,23 @@
+/* Movement that answers a person's action; src/motion.js does the parts CSS can't. Off with "reduce motion". */
+.main{overflow-x:clip}
+@media (prefers-reduced-motion:no-preference){
+  /* pressed: a little smaller, then it springs back */
+  button,.links a,.btn-line,.btn-main{transition:transform .28s cubic-bezier(.3,1.7,.5,1),translate .25s ease-out}
+  :is(button:not(:disabled),.links a,.btn-line,.btn-main):active{transform:scale(.95);transition-duration:.08s,.25s}
+  dialog[open]::backdrop{animation:mv-dim .2s ease-out}
+}
+@keyframes mv-dim{from{opacity:0}}
+/* the mark of the current tab while it slides from the last one */
+.mv-box{position:relative;isolation:isolate}
+.mv-box>:not(.mv-ghost){position:relative;z-index:1}
+.mv-box>.mv-at{background:none!important;box-shadow:none!important;border-color:transparent!important}
+.mv-ghost{position:absolute;z-index:0;box-sizing:border-box;pointer-events:none}
+.mv-n{display:inline-block}
+/* "copy" next to a lecturer's envelope */
+.mv-tip{overflow:hidden;white-space:nowrap;font-size:13px}
+/* a message with "undo" in it */
+.toast button{margin-left:16px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.toast.show.act{pointer-events:auto}
+.toast:not(.show) button{visibility:hidden}
+/* loading: a line along the very top of the window */
+.mv-bar{position:fixed;inset:0 0 auto;z-index:60;height:3px;background:#E6007E;transform-origin:0 0;pointer-events:none}

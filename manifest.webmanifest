@@ -1,0 +1,15 @@
+{
+  "name": "კლასრუმი",
+  "short_name": "კლასრუმი",
+  "id": "/",
+  "start_url": "/home",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#232627",
+  "theme_color": "#1A1C1D",
+  "icons": [
+    { "src": "icon192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

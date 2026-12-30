@@ -1,0 +1,81 @@
+/* Chats (klass.js), on top of look.css: words and lines, no boxes. Only my own messages are filled. */
+.kl{display:grid;gap:24px;overflow-wrap:anywhere}
+.kl h2{font-size:20px;font-weight:700;margin:0}
+.kl h3{font-size:16px;font-weight:700;margin:0}
+.kl small{font-size:14px;font-weight:400;color:var(--mut)}
+.kl ul,.kl ol{margin:0;padding:0;list-style:none}
+.kl .lec{color:var(--pink-t);font-weight:600}
+.kl .btn-line,.kl .btn-main{display:inline-flex;align-items:center;justify-content:center;min-height:42px;height:auto;padding:8px 18px;font-size:15px;white-space:nowrap;color:var(--ink)}
+.kl .btn-main{color:var(--act-ink)}
+.kl .btn-main:disabled{opacity:.55}
+.kl-txt{padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;text-decoration-color:var(--field);text-underline-offset:3px;cursor:pointer}
+.kl-txt:hover{color:var(--ink)}
+.kl textarea,.kl input:not([type=radio]):not([type=checkbox]){width:100%;padding:10px 12px;border:1px solid var(--field);border-radius:8px;background:var(--page);color:var(--ink);font:inherit;font-size:16px;font-weight:400}
+.kl textarea{resize:vertical;line-height:1.5}
+.kl :is(textarea,input)::placeholder{color:var(--mut)}
+.kl-err{margin:0;color:var(--t-red);font-weight:600}
+.kl .kl-m a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* chat */
+.main:has(.kl-chat){padding-bottom:20px!important}
+.kl-chat{display:grid;grid-template-columns:300px minmax(0,1fr);gap:40px;height:calc(100vh - 124px);height:calc(100dvh - 124px);min-height:360px}
+.kl-rooms{overflow-y:auto}
+.kl-rooms h1{font-size:34px;font-weight:700;line-height:1.25;margin-bottom:14px}
+.kl-rl a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:11px 12px;border-radius:8px;color:var(--ink)}
+.kl-rl a:hover{background:var(--soft)}.kl-rl a[aria-current]{background:var(--soft)}
+.kl-rl b{font-weight:600;line-height:1.35}
+.kl-rl span{grid-column:1;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kl-rl i,.kl-n{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--act);color:var(--act-ink,#fff);font-style:normal;font-size:13px;font-weight:700;line-height:24px;text-align:center}
+.kl-rl i{grid-column:2;grid-row:1/3;align-self:center}
+.links a .kl-n{margin-left:auto}
+.kl-room{display:flex;flex-direction:column;gap:12px;min-height:0}
+.kl-room header{display:flex;align-items:center;gap:14px}.kl-room header h2{flex:1}.kl-room header .back{display:none}
+/* members: a column on the right; on a narrow window "Members" shows them in place of the messages */
+.kl-side{display:none;overflow-y:auto;overflow-x:hidden}
+.kl-side h2{margin-bottom:10px}
+.kl-side ul{display:grid;gap:14px}
+.kl-side li{padding:7px 0}
+.kl-side b{display:block;font-size:16px;font-weight:600;line-height:1.35}
+.kl-side span{display:block;font-size:14px;line-height:1.4;color:var(--mut);overflow-wrap:anywhere}
+.kl-side li>.kl-txt{margin-top:2px}
+.kl-side li:has(.kl-who){padding:0}
+.kl-who{display:block;width:100%;padding:7px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.kl-who:hover span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media(min-width:1180px){.main:has(.has-side){padding-left:32px!important;padding-right:32px!important}.kl-chat.has-side{height:calc(100dvh - 72px);grid-template-columns:300px minmax(0,1fr) 220px;gap:28px}.has-side .kl-side{display:block;padding-bottom:60px}.kl .kl-pb{display:none}}
+@media(max-width:1179px){.ppl .kl-side{display:block;grid-column:2;grid-row:1;margin-top:58px}.ppl .kl-room{grid-column:2;grid-row:1}.ppl :is(.kl-msgs,.kl-send){display:none}}
+.kl-msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:4px 4px 8px 0}
+.kl-msgs>.kl-txt{align-self:center;padding:8px}
+.kl-day{align-self:center;margin:14px 0 6px;font-size:14px;color:var(--mut)}
+.kl-pick{margin:auto;color:var(--mut);text-align:center}
+.kl-m{max-width:min(78%,60ch);display:grid;justify-items:start}
+.kl-m>b{margin:10px 0 3px 2px;font-size:14px;font-weight:600;color:var(--ink2)}
+.kl-m>p{padding:8px 13px;border-radius:14px;background:var(--soft);white-space:pre-wrap;line-height:1.45}
+.kl-m.mine{align-self:flex-end;justify-items:end}
+.kl-m.mine>span{flex-direction:row-reverse}
+.kl-m.mine>p{background:var(--act);color:var(--act-ink,#fff)}
+.kl-m>span{display:flex;gap:10px;padding:0 4px;font-size:12px;color:var(--mut);height:18px}
+.kl-m .kl-txt{font-size:12px;opacity:0}
+.kl-m:hover .kl-txt,.kl-m .kl-txt:focus-visible{opacity:1}
+.kl-send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.kl .kl-send textarea{resize:none;min-height:46px;max-height:160px}.kl .kl-send .btn-main{min-height:46px}
+@media(hover:none){.kl-m .kl-txt{opacity:1}}
+@media(max-width:860px){
+  .kl-chat{grid-template-columns:minmax(0,1fr);height:auto;gap:12px}
+  .kl-chat.in{height:calc(100dvh - 252px)}
+  .kl-chat.in .kl-rooms,.kl-chat:not(.in) .kl-room{display:none}
+  .kl-room header{flex-wrap:wrap;gap:4px 14px}.kl-room header .back{display:inline-flex;flex-basis:100%}
+  .kl-m{max-width:88%}
+  .ppl :is(.kl-side,.kl-room){grid-column:1}.ppl .kl-side{margin-top:92px}
+}
+.kl .kl-find{margin-bottom:6px}
+.kl-rl h2{margin:18px 0 4px 12px!important;font-size:16px!important}
+.kl-rl .hint{padding:4px 12px}
+.kl-rl b .lec{color:var(--pink-t);font-size:inherit}
+.kl-room h2 small{margin-left:6px}
+/* over the older dark-theme link colours */
+.kl .hint{margin:0}
+html[data-theme] .kl .kl-txt{color:var(--mut)}
+html[data-theme] .kl .kl-txt:hover{color:var(--ink)}
+html[data-theme] .kl :is(.kl-rl a,.btn-line){color:var(--ink)}
+.kl-gate{display:grid;gap:18px;justify-items:center;max-width:34ch}.kl-gate p{font-size:18px;color:var(--ink)}
+/* a phone has no room for it next to the message box */
+@media(max-width:860px){body:has(.kl-chat.in) .old-classroom{display:none}}

@@ -4,180 +4,220 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Klasrumi for lecturers – post deadlines for your BTU students</title>
-<meta name="description" content="BTU lecturers: post a quiz or homework date once, and your students see it in Klasrumi with a countdown and reminders.">
+<meta name="description" content="BTU lecturers: pick a quiz or homework from your grade book, set its date, and your students see it in Klasrumi with a countdown.">
 <link rel="icon" href="icon512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="web.css">
+<script src="src/prefs.js"></script>
+<link rel="stylesheet" href="dash.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="src/themes.css">
+<link rel="stylesheet" href="src/look.css">
+<link rel="stylesheet" href="src/klass.css">
+<link rel="stylesheet" href="src/motion.css">
 </head>
 <body>
-<header class="top" id="top"></header>
-<main id="main"></main>
-<footer id="foot"></footer>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgTitle"></dialog>
+<script src="src/themes.js"></script>
+<script src="src/klass.js"></script>
+<script src="src/motion.js"></script>
 <script src="web.js"></script>
 <script>
+// Lecturers: their classes (src/klass.js, the same pages their students see), and the dates of their grade book:
+// the same course cards as the students' page. Each card lists the course's quizzes and homework as
+// in the grade book (შეფასებები; no exams). Pick one, set when, add a message if you like: the course's
+// students see it in Klasrumi. The list comes from the lecturer's grade book, or else from their students'.
 (() => {
-  const { call, L, esc, errText, signInButton, signedIn, left, dayName, iso, kindLabel, topBar } = KW;
+  const { call, L, esc, iso, errText, signedIn, left, fmtDue, fmtDay, kindOf, due, shell, toast, cols } = KW;
   const $ = id => document.getElementById(id);
 
-  // Opened from Klasrumi inside Classroom: #sem=..&c=<course list>&course=<id>&items=<assessment names>.
-  // Kept for this tab until the lecturer is signed in and approved, then sent once.
+  // Opened from Klasrumi inside Classroom: #sem=..&c=<[{course, name, items}]>&course=<id>&items=<names>.
+  // Kept for this tab until the lecturer is signed in (app.html), then sent once.
   const hash = new URLSearchParams(location.hash.slice(1));
   const fromHash = k => { try { return JSON.parse(decodeURIComponent(escape(atob(hash.get(k).replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; } };
-  if (hash.get('c')) sessionStorage.setItem('klImport', JSON.stringify({ sem: hash.get('sem'), courses: fromHash('c') || [], course: hash.get('course'), items: fromHash('items') || [] }));
-  if (location.hash) history.replaceState(null, '', location.pathname);
+  if (hash.get('c')) {
+    const courses = fromHash('c') || [], one = hash.get('course'), its = fromHash('items');
+    if (one && its && its.length) for (const c of courses) if (c.course === one) c.items = its;
+    sessionStorage.setItem('klImport', JSON.stringify({ sem: hash.get('sem'), courses }));
+  }
+  if (location.hash && !location.hash.startsWith('#/')) history.replaceState(null, '', location.pathname);
   let imp = null; try { imp = JSON.parse(sessionStorage.getItem('klImport')); } catch {}
 
-  let st = { me: null, teach: null, catalog: null, err: '', msg: '', busy: false };
-  const blank = () => ({ id: null, course: imp && imp.course || null, kind: 'quiz', title: '', titleTouched: false, date: '', time: '', note: '', showNote: false });
-  let f = blank();
+  // Nobody sees this page before signing in, and only lecturers after it. (The server refuses the data anyway.)
+  if (!signedIn()) { location.replace('app.html'); return; }
+
+  // The dates are the main page; the students have their own address.
+  const onStudents = () => /^#\/students(\/|$)/.test(location.hash);
+  const onDates = () => !onStudents();
+  // Unread answers from students, next to "Students" in the menu.
+  let unread = 0;
+  const badge = n => { unread = n; const a = document.querySelector('.links a[href="#/students"]'); if (!a) return; let i = a.querySelector('.kl-n'); if (!i) { i = document.createElement('i'); i.className = 'kl-n'; a.append(i); } i.hidden = !n; i.textContent = n > 20 ? '20+' : n; };
+  const askUnread = async () => { if (st.teach && !onStudents()) try { badge((await call('GET', '/dm?sem=' + encodeURIComponent(st.teach.sem))).classes.flatMap(c => c.students).reduce((s, x) => s + x.unread, 0)); } catch { /* next time */ } };
+  let last = Date.now(), drawn = ''; // drawn: the language of the page on screen
+  let st = { me: null, teach: null, err: '' };
 
   async function load() {
     st.err = '';
-    if (!signedIn()) { st.me = null; return render(); }
     try {
       st.me = await call('GET', '/me');
-      if (st.me.lecturer && st.me.lecturer.approved) {
-        if (imp && imp.courses && imp.courses.length && !imp.sent) {
-          await call('POST', '/teach/courses', { sem: imp.sem, courses: imp.courses });
-          imp.sent = true; sessionStorage.setItem('klImport', JSON.stringify(imp));
-        }
-        st.teach = await call('GET', '/teach' + (imp && imp.sem ? '?sem=' + encodeURIComponent(imp.sem) : ''));
-        if (!f.course && st.teach.courses.length === 1) f.course = st.teach.courses[0].course;
-      } else if (!st.catalog) st.catalog = await call('GET', '/catalog');
-    } catch (e) { st.err = errText(e); if (e.status === 401) st.me = null; }
-    render();
+      if (!st.me.lecturer || !st.me.lecturer.approved) { sessionStorage.removeItem('klImport'); location.replace('home.html'); return; }
+      if (imp && imp.courses && imp.courses.length && !imp.sent) {
+        await call('POST', '/teach/courses', { sem: imp.sem, courses: imp.courses });
+        imp.sent = true; sessionStorage.setItem('klImport', JSON.stringify(imp));
+      }
+      st.teach = await call('GET', '/teach' + (imp && imp.sem ? '?sem=' + encodeURIComponent(imp.sem) : ''));
+    } catch (e) { if (e.status === 401) { location.replace('app.html'); return; } st.err = errText(e); }
+    render(); askUnread();
   }
 
-  const courseName = id => { const c = st.teach && st.teach.courses.find(c => c.course === id); return c ? c.name || L('კურსი ', 'Course ') + id : id; };
-  // The suggested title: the next number for that course and kind ("ქვიზი 3"), until the lecturer types their own.
-  function suggest() {
-    if (f.titleTouched || !st.teach) return;
-    const n = st.teach.deadlines.filter(d => d.course === f.course && d.kind === f.kind).length + 1;
-    f.title = `${kindLabel(f.kind)} ${n}`;
+  // The movement between pages follows the menu: dates, students; on a phone one student comes after the list.
+  const place = () => { const i = onStudents() ? 1 : 0, p = i && innerWidth <= 860 ? location.hash.split('/').slice(2) : []; return { page: i + '/' + p.join('/'), rank: i * 10 + p.length }; };
+  const render = () => KlMotion.update(document.getElementById('view') || document.body, place(), draw);
+  const renderCourses = v => KlMotion.update(v, place(), () => drawCourses(v));
+  function draw() {
+    const dates = onDates(), ctx = () => ({ who: '', sem: st.teach.sem, call, L, en: () => KW.lang() === 'en', esc, errText, toast, onUnread: badge, signedOut: () => location.replace('app.html') });
+    // From one student to another only the conversation changes; the page around it stays.
+    if (st.teach && !dates && KLClass.at($('view')) && drawn === KW.lang()) return KLClass.open($('view'), ctx());
+    KLClass.close(); drawn = KW.lang();
+    KlMotion.bar('page', !st.teach && !st.err);
+    const v = shell('', render, [['#/dates', L('ვადები', 'Dates'), KW.DATES, dates], ['#/students', L('სტუდენტები', 'Students'), KW.PEOPLE, onStudents()]]);
+    badge(unread);
+    if (st.teach && !dates) return KLClass.open(v, ctx());
+    if (st.teach) return drawCourses(v);
+    v.innerHTML = st.err
+      ? `<div class="card pad signin"><p class="gm-note bad" role="alert">${esc(st.err)}</p><button class="btn-main" type="button" id="again">${L('ხელახლა ცდა', 'Try again')}</button></div>`
+      : `<p class="hint" role="status">${L('იტვირთება…', 'Loading…')}</p>`;
+    if (st.err) $('again').onclick = () => { st.err = ''; render(); load(); };
   }
 
-  function render() {
-    topBar(() => L('Klasrumi · ლექტორებისთვის', 'Klasrumi · for lecturers'), () => { if (!signedIn()) st.me = null; render(); if (signedIn() && !st.me) load(); });
-    $('foot').innerHTML = L('Klasrumi არაოფიციალური, უფასო პროექტია BTU-ს სტუდენტებისთვის; BTU-სთან კავშირი არ აქვს.', 'Klasrumi is an unofficial, free project for BTU students; it is not affiliated with BTU.') + ` <a href="privacy.html">${L('კონფიდენციალურობა', 'Privacy')}</a>`;
-    const m = $('main');
-    if (!st.me) {
-      m.innerHTML = `<h1>${L('დედლაინები შენი სტუდენტებისთვის, ერთ წუთში', 'Deadlines for your students, in a minute')}</h1>
-        <p class="lead">${L('დაწერე ქვიზის ან დავალების თარიღი ერთხელ. შენი სტუდენტები მას Klasrumi-ში ნახავენ, ათვლით და შეხსენებით, Classroom-ის წერილების ძებნის გარეშე.', 'Post a quiz or homework date once. Your students see it in Klasrumi with a countdown and reminders, without digging through Classroom messages.')}</p>
-        <div class="card signin"><b>${L('შედი BTU-ს Google ანგარიშით', 'Sign in with your BTU Google account')}</b><div id="gbtn"></div>
-        <span class="mut">${L('პირველ ჯერზე შენს ანგარიშს ხელით დავადასტურებთ, რომ მხოლოდ ლექტორებმა დაწერონ.', 'The first time, we confirm your account by hand, so only lecturers can post.')}</span>${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}</div>`;
-      signInButton($('gbtn'), { lecturer: true, onDone: load, onError: e => { st.err = errText(e); render(); } });
-      return;
-    }
-    const lect = st.me.lecturer;
-    if (!lect || !lect.approved) return renderWaiting(m, lect);
-    renderForm(m);
-  }
-
-  // Signed in, not approved yet: say which Classroom name is theirs, then wait.
-  function renderWaiting(m, lect) {
-    const names = [...new Set((st.catalog ? st.catalog.courses : []).flatMap(c => c.lecturers))].sort((a, b) => a.localeCompare(b));
-    m.innerHTML = `<h1>${L('მოთხოვნა მიღებულია', 'Request received')}</h1>
-      <p class="lead">${L('შენს ანგარიშს მალე დავადასტურებთ. მანამდე აირჩიე შენი სახელი, ზუსტად ისე, როგორც სტუდენტების Classroom-ში ჩანს: ასე მივა შენი დედლაინები შენს სტუდენტებთან.', 'We will confirm your account soon. Meanwhile, pick your name exactly as students’ Classroom shows it: that is how your deadlines reach your students.')}</p>
-      <div class="card">
-        ${lect && lect.claimed ? `<p class="ok">${L('შენი სახელი', 'Your name')}: <b>${esc(lect.claimed)}</b>. ${L('დადასტურების შემდეგ ეს გვერდი თავისით გაიხსნება, უბრალოდ განაახლე.', 'Once confirmed, this page opens the form: just reload it.')}</p><span class="lbl">${L('შეცვლა', 'Change it')}</span>` : `<span class="lbl">${L('შენი სახელი Classroom-ში', 'Your name in Classroom')}</span>`}
-        <input type="search" id="nameQ" placeholder="${esc(L('მოძებნე სახელი…', 'Search a name…'))}">
-        <div class="pick" id="names"></div>
-        <p class="mut">${L('თუ სიაში არ ხარ, ჩაწერე სრული სახელი და დააჭირე Enter.', 'Not in the list? Type your full name and press Enter.')}</p>
-        ${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}
-      </div>`;
-    const draw = () => {
-      const q = $('nameQ').value.trim().toLowerCase();
-      $('names').innerHTML = names.filter(n => !q || n.toLowerCase().includes(q)).slice(0, 40).map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('') || `<p class="empty" style="padding:10px 12px">${L('არაფერი მოიძებნა.', 'Nothing found.')}</p>`;
+  // Each course: its grade book items in order, each with its date (or "+ date"), then what was posted
+  // under another name. Nothing is typed: the list is the grade book (the lecturer's or their students').
+  function drawCourses(v) {
+    const t = st.teach, now = new Date();
+    const card = c => {
+      const posted = t.deadlines.filter(d => d.course === c.course);
+      const items = (c.items || []).map(name => ({ name, kind: kindOf(name), d: posted.find(d => d.title === name) }));
+      const extra = posted.filter(d => !items.some(x => x.d === d)).map(d => ({ name: d.title, kind: d.kind, d }));
+      const rows = [...items, ...extra.sort((a, b) => due(a.d) - due(b.d))];
+      const li = x => {
+        if (!x.d) return `<li data-mv="${esc(c.course + '|' + x.name)}"><div class="n"><b>${esc(x.name)}</b></div>
+          <button class="set" type="button" data-c="${esc(c.course)}" data-name="${esc(x.name)}" data-kind="${x.kind}">+ ${L('ვადა', 'date')}</button></li>`;
+        const l = left(x.d, now);
+        return `<li data-mv="${esc(c.course + '|' + x.name)}" class="${l.lv === 'done' ? 'past' : ''}"><div class="n"><b>${esc(x.name)}</b>${x.d.note ? `<i>${esc(x.d.note)}</i>` : ''}</div>
+          <div class="r"><span class="when">${esc(fmtDue(x.d)).replace(' – ', ' –<br>').replace(/, (?=[\d:]+–)/, '<br>')}</span><div><span class="chip lv-${l.lv}">${esc(l.text)}</span><button class="set on" type="button" data-edit="${x.d.id}">${L('შეცვლა', 'Edit')}</button></div></div></li>`;
+      };
+      return `<section class="card csec">
+        <div class="csec-h"><div><h3>${esc(c.name || L('კურსი ', 'Course ') + c.course)}</h3><p class="csec-who"><span class="tm-row"><b>${esc(t.name)}</b></span></p></div>
+          <span class="csec-r">${posted.length ? `<span class="csec-n" title="${esc(L('დაწერილი ვადები', 'Dates posted'))}">${posted.length}</span>` : ''}</span></div>
+        <div class="csec-b">${rows.length ? `<ul class="lt">${rows.map(li).join('')}</ul>` : ''}
+          ${rows.length ? '' : `<p class="hint" style="margin:0">${L('ამ კურსის შეფასებები ჯერ არ ჩანს. გახსენი ის Classroom-ში Klasrumi-ის გაფართოებით, ან მოიცადე, სანამ სტუდენტები Klasrumi-ს გამოიყენებენ.', 'This course’s grade book doesn’t show yet. Open it in Classroom with the Klasrumi extension, or wait until students use Klasrumi.')}</p>`}</div>
+      </section>`;
     };
-    const claim = async name => { try { await call('POST', '/teach/claim', { name }); st.me = await call('GET', '/me'); st.err = ''; } catch (e) { st.err = errText(e); } render(); };
-    $('nameQ').oninput = draw;
-    $('nameQ').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim().length > 3) claim(e.target.value.trim()); };
-    $('names').onclick = e => { const b = e.target.closest('[data-n]'); if (b) claim(b.dataset.n); };
-    draw();
-  }
-
-  function renderForm(m) {
-    const t = st.teach;
-    suggest();
-    const today = new Date(), add = n => { const d = new Date(today); d.setDate(d.getDate() + n); return iso(d); };
-    const quick = [[L('დღეს', 'Today'), add(0)], [L('ხვალ', 'Tomorrow'), add(1)], [L('ზეგ', 'In 2 days'), add(2)], [L('ერთ კვირაში', 'In a week'), add(7)], [L('ორ კვირაში', 'In 2 weeks'), add(14)]];
-    const items = imp && imp.course === f.course ? imp.items || [] : [];
-    const ready = f.course && f.title.trim() && f.date && f.time;
-    const upcoming = t.deadlines.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-    m.innerHTML = `<h1>${f.id ? L('დედლაინის შეცვლა', 'Edit deadline') : L('ახალი დედლაინი', 'New deadline')}</h1>
-      <p class="lead">${L('სტუდენტები', 'Students of')} <b>${esc(t.name)}</b>${L('-ს ჯგუფებიდან ამას Klasrumi-ში ნახავენ.', '’s groups see this in Klasrumi.')}</p>
-      <form class="card" id="f" autocomplete="off">
-        <span class="lbl">${L('კურსი', 'Course')}</span>
-        <div class="row">${t.courses.length ? t.courses.map(c => `<button type="button" class="chip" data-course="${esc(c.course)}" aria-pressed="${c.course === f.course}">${esc(c.name || L('კურსი ', 'Course ') + c.course)}</button>`).join('')
-          : `<span class="mut">${L('შენი კურსები ჯერ არ ჩანს. გახსენი Classroom-ში შენი კურსების გვერდი Klasrumi-ით და დააჭირე „დედლაინების დამატებას“, ან მოიცადე, სანამ შენი სტუდენტები Klasrumi-ს გამოიყენებენ.', 'Your courses don’t show yet. Open your course list in Classroom with Klasrumi installed and press “Add deadlines”, or wait until your students use Klasrumi.')}</span>`}</div>
-        <span class="lbl">${L('რა არის', 'What is it')}</span>
-        <div class="row"><button type="button" class="chip" data-kind="quiz" aria-pressed="${f.kind === 'quiz'}">${L('ქვიზი / შეფასებადი აქტივობა', 'Quiz / graded activity')}</button><button type="button" class="chip" data-kind="homework" aria-pressed="${f.kind === 'homework'}">${L('დავალება', 'Homework')}</button></div>
-        <label class="lbl" for="title">${L('სახელი', 'Title')}</label>
-        <input type="text" id="title" maxlength="120" value="${esc(f.title)}">
-        ${items.length ? `<div class="row" style="margin-top:8px">${items.map(n => `<button type="button" class="chip sm" data-title="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
-        <span class="lbl">${f.kind === 'quiz' ? L('როდის', 'When') : L('ჩაბარების ვადა', 'Due')}</span>
-        <div class="row">${quick.map(([n, d]) => `<button type="button" class="chip sm" data-date="${d}" aria-pressed="${f.date === d}">${n}</button>`).join('')}</div>
-        <div class="two" style="margin-top:10px"><input type="date" id="date" value="${f.date}" aria-label="${esc(L('თარიღი', 'Date'))}"><input type="time" id="time" value="${f.time}" aria-label="${esc(L('დრო', 'Time'))}"></div>
-        ${f.date ? `<p class="mut" style="margin:6px 0 0">${esc(dayName(new Date(f.date + 'T12:00')))}${f.kind === 'quiz' && !f.time ? ' · ' + L('ჩაწერე ლექციის დრო', 'add the class time') : ''}</p>` : ''}
-        ${f.showNote || f.note ? `<label class="lbl" for="note">${L('შენიშვნა (არასავალდებულო)', 'Note (optional)')}</label><textarea id="note" maxlength="500" placeholder="${esc(L('მაგ.: თემები 1–4, ატვირთეთ PDF-ად', 'e.g. topics 1–4, upload as PDF'))}">${esc(f.note)}</textarea>` : `<p style="margin:10px 0 0"><button type="button" class="link" id="addNote">${L('+ შენიშვნის დამატება', '+ Add a note')}</button></p>`}
-        <button class="btn big" type="submit" ${ready && !st.busy ? '' : 'disabled'}>${f.id ? L('შენახვა', 'Save changes') : L('დამატება', 'Add deadline')}</button>
-        ${f.id ? `<p style="text-align:center;margin:10px 0 0"><button type="button" class="link" id="cancel">${L('გაუქმება', 'Cancel')}</button></p>` : ''}
-        ${st.err ? `<p class="err">${esc(st.err)}</p>` : st.msg ? `<p class="ok">${esc(st.msg)}</p>` : ''}
-      </form>
-      <h2>${L('შენი დედლაინები', 'Your deadlines')}</h2>
-      ${upcoming.length ? upcoming.map(d => { const l = left(d); return `<div class="dl"><span class="left lv-${l.lv}">${esc(l.text)}</span><div><div class="t"><span class="kind">${esc(kindLabel(d.kind))}</span>${esc(d.title)}</div>
-        <div class="c">${esc(courseName(d.course))} · ${esc(dayName(KW.due(d)))}, ${esc(d.time)}</div>${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div>
-        <div class="acts"><button class="link" type="button" data-edit="${d.id}">${L('შეცვლა', 'Edit')}</button><button class="link" type="button" data-del="${d.id}">${L('წაშლა', 'Delete')}</button></div></div>`; }).join('')
-        : `<p class="empty">${L('ჯერ არცერთი. პირველი ზემოთ დაამატე.', 'None yet. Add the first one above.')}</p>`}`;
-    bind();
-  }
-
-  function bind() {
-    const form = $('f');
-    form.onclick = e => {
+    v.innerHTML = `<header class="head"><div><h1>${L('ვადები', 'Dates')}</h1></div></header>
+      ${st.err ? `<p class="banner">${esc(st.err)}</p>` : ''}
+      ${t.courses.length ? `<div class="cgrid teach" style="--cols:${cols(t.courses.length)}">${t.courses.map(card).join('')}</div>`
+        : `<div class="card pad"><h2>${L('შენი კურსები ჯერ არ ჩანს', 'Your courses don’t show yet')}</h2><p class="hint">${L('გახსენი Classroom-ში შენი კურსების გვერდი Klasrumi-ის გაფართოებით და დააჭირე ვარდისფერ ღილაკს, ან მოიცადე, სანამ შენი სტუდენტები Klasrumi-ს გამოიყენებენ.', 'Open your course list in Classroom with the Klasrumi extension and press the pink button, or wait until your students use Klasrumi.')}</p></div>`}`;
+    v.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.course) { f.course = b.dataset.course; st.msg = ''; render(); }
-      else if (b.dataset.kind) { f.kind = b.dataset.kind; if (f.kind === 'homework' && !f.time) f.time = '23:59'; render(); }
-      else if (b.dataset.date) { f.date = b.dataset.date; render(); }
-      else if (b.dataset.title) { f.title = b.dataset.title; f.titleTouched = true; render(); }
-      else if (b.id === 'addNote') { f.showNote = true; render(); $('note').focus(); }
-      else if (b.id === 'cancel') { f = blank(); st.msg = ''; render(); }
+      if (b.dataset.edit) { const d = t.deadlines.find(x => x.id === +b.dataset.edit); return openDlg({ course: d.course, name: d.title, kind: d.kind, d }); }
+      if (b.dataset.c) openDlg({ course: b.dataset.c, name: b.dataset.name || '', kind: b.dataset.kind });
     };
-    $('title').oninput = e => { f.title = e.target.value; f.titleTouched = true; form.querySelector('[type=submit]').disabled = !(f.course && f.title.trim() && f.date && f.time); };
-    $('date').onchange = e => { f.date = e.target.value; render(); };
-    $('time').onchange = e => { f.time = e.target.value; render(); };
-    if ($('note')) $('note').oninput = e => { f.note = e.target.value; };
-    form.onsubmit = async e => {
-      e.preventDefault();
-      if (st.busy) return;
-      st.busy = true; st.err = ''; st.msg = '';
-      const body = { sem: st.teach.sem, course: f.course, kind: f.kind, title: f.title.trim(), date: f.date, time: f.time, note: f.note.trim() || null };
-      try {
-        const r = await call(f.id ? 'PUT' : 'POST', f.id ? '/deadlines/' + f.id : '/deadlines', body);
-        st.teach.deadlines = [...st.teach.deadlines.filter(d => d.id !== r.deadline.id), r.deadline];
-        st.msg = f.id ? L('შენახულია.', 'Saved.') : L(`დამატებულია: ${r.deadline.title}. სტუდენტები მას Klasrumi-ში ნახავენ.`, `Added: ${r.deadline.title}. Students see it in Klasrumi.`);
-        const keep = f.course; f = blank(); f.course = keep;
-      } catch (er) { st.err = errText(er); }
-      st.busy = false; render();
-    };
-    $('main').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
-      const d = st.teach.deadlines.find(x => x.id === +b.dataset.edit);
-      f = { id: d.id, course: d.course, kind: d.kind, title: d.title, titleTouched: true, date: d.date, time: d.time, note: d.note || '', showNote: !!d.note };
-      st.msg = ''; render(); scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    $('main').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-      const d = st.teach.deadlines.find(x => x.id === +b.dataset.del);
-      if (!confirm(L(`წავშალო „${d.title}“? სტუდენტები მას აღარ ნახავენ.`, `Delete “${d.title}”? Students will no longer see it.`))) return;
-      try { await call('DELETE', '/deadlines/' + d.id); st.teach.deadlines = st.teach.deadlines.filter(x => x.id !== d.id); st.msg = L('წაშლილია.', 'Deleted.'); if (f.id === d.id) f = blank(); }
-      catch (er) { st.err = errText(er); }
-      render();
-    });
   }
 
-  document.documentElement.lang = KW.lang();
+  // Start (optional) and end, each a date and a time. The end is today for a new date, and its time is the one this lecturer
+  // used last for this kind; the times used before are one-tap chips, for whichever time field was touched last. Name and kind come from the grade book. Then an optional message.
+  function openDlg({ course, name, kind, d }) {
+    const dlg = $('dlg'), t = st.teach, c = t.courses.find(x => x.course === course);
+    // Times used before, newest first, this kind first. Taken from what was posted, so every device has them.
+    // The time to start with: the last one used for this kind; homework otherwise ends at 23:59.
+    const lastTime = k => (t.deadlines.filter(x => x.kind === k && x.time).sort((a, b) => b.id - a.id)[0] || {}).time || (k === 'homework' ? '23:59' : usedTimes(k)[0] || '');
+    const usedTimes = k => [...new Set([...t.deadlines].sort((a, b) => b.id - a.id).sort((a, b) => (b.kind === k) - (a.kind === k)).flatMap(x => [x.time, (x.start || '').slice(11)]).filter(Boolean))].slice(0, 5);
+    const f = { kind: d ? d.kind : kind, title: name, date: d ? d.date : iso(new Date()), time: d ? d.time : lastTime(kind), note: d && d.note || '',
+      sDate: d && d.start ? d.start.slice(0, 10) : '', sTime: d && d.start ? d.start.slice(11) : '' };
+    const lastStart = ((t.deadlines.filter(x => x.kind === f.kind && x.start).sort((a, b) => b.id - a.id)[0] || {}).start || '').slice(11);
+    let at = 'dTime';
+    const startOf = () => f.sDate && f.sTime ? `${f.sDate}T${f.sTime}` : null;
+    const draw = () => {
+      dlg.innerHTML = `<form method="dialog" class="dlg-x"><button class="x" aria-label="${esc(L('დახურვა', 'Close'))}">×</button></form>
+        <h2 id="dlgTitle">${esc(f.title)}</h2><p class="sub2">${esc(c ? c.name || course : course)}</p>
+        <form class="addf" id="df">
+          <div class="addf-2"><label>${L('დასაწყისი (არასავალდებულო)', 'Start (optional)')}<input id="sDate" type="date" value="${f.sDate}"></label><label>${L('დრო', 'Time')}<input id="sTime" type="time" value="${f.sTime}"></label></div>
+          <div class="addf-2"><label>${L('დასასრული', 'End')}<input id="dDate" type="date" value="${f.date}"></label><label>${L('დრო', 'Time')}<input id="dTime" type="time" value="${f.time}"></label></div>
+          ${usedTimes(f.kind).length ? `<div class="fl"><span>${L('წინა დროები', 'Times used before')}</span><span class="opts">${usedTimes(f.kind).map(v => `<button type="button" class="fbtn" data-t="${v}" aria-pressed="${f.time === v}">${v}</button>`).join('')}</span></div>` : ''}
+          <p class="hint" id="dSay" style="margin:0"></p>
+          <label>${L('შეტყობინება სტუდენტებს (არასავალდებულო)', 'Message to students (optional)')}<textarea id="dNote" maxlength="500">${esc(f.note)}</textarea></label>
+          <p class="gm-note bad" id="dErr" role="alert" hidden></p>
+          <div class="addf-b">${d ? `<button type="button" class="dlg-del" id="dDel">${L('წაშლა', 'Delete')}</button>` : ''}<button class="btn-line" type="button" id="dCancel">${L('გაუქმება', 'Cancel')}</button>
+            <button class="btn-main" type="submit">${d ? L('შენახვა', 'Save') : L('დამატება', 'Add')}</button></div>
+        </form>`;
+      // Changes are shown in place: redrawing the form would take the cursor out of the field mid-typing.
+      let busy = false;
+      const sync = () => {
+        f.sDate = $('sDate').value; f.sTime = $('sTime').value;
+        f.date = $('dDate').value; f.time = $('dTime').value; f.note = $('dNote').value;
+        $('dSay').textContent = !f.date ? '' : f.time ? fmtDue({ ...f, start: startOf() }) : fmtDay(new Date(f.date + 'T12:00'));
+        for (const b of $('df').querySelectorAll('[data-t]')) b.setAttribute('aria-pressed', b.dataset.t === $(at).value);
+        $('df').querySelector('[type=submit]').disabled = busy || !f.date || !f.time;
+        $('dErr').hidden = true;
+      };
+      sync();
+      $('df').onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.t) { $(at).value = b.dataset.t; fill(at); sync(); }
+      };
+      // The start's other half fills itself in: a time alone means the day it ends; clearing the day clears the time.
+      // An end before the start's day moves to that day.
+      const fill = id => {
+        const sd = $('sDate'), s = $('sTime');
+        if (id === 'sTime' && s.value && !sd.value) sd.value = $('dDate').value;
+        if (id === 'sDate' && !sd.value && !sd.validity.badInput) s.value = '';
+        if (id === 'sDate' && sd.value && !s.value) s.value = lastStart;
+        if (sd.value > $('dDate').value && $('dDate').value) $('dDate').value = sd.value;
+      };
+      $('df').addEventListener('focusin', e => { if (e.target.type === 'time') { at = e.target.id; sync(); } });
+      $('df').oninput = e => { fill(e.target.id); sync(); };
+      $('dCancel').onclick = () => dlg.close();
+      if ($('dDel')) $('dDel').onclick = async () => {
+        if (!confirm(L(`წავშალო „${d.title}“-ის ვადა? სტუდენტები მას აღარ ნახავენ.`, `Delete the date of “${d.title}”? Students will no longer see it.`))) return;
+        try { await call('DELETE', '/deadlines/' + d.id); t.deadlines = t.deadlines.filter(x => x.id !== d.id); dlg.close(); renderCourses($('view')); toast(L('წაიშალა', 'Deleted')); }
+        catch (er) { showErr(errText(er)); }
+      };
+      $('df').onsubmit = async e => {
+        e.preventDefault(); if (busy) return; sync();
+        const title = f.title.trim();
+        if ((f.sDate || $('sDate').validity.badInput) && !f.sTime) { showErr(L('აირჩიე დასაწყისის დროც.', 'Pick the start time too.')); return $('sTime').focus(); }
+        if (startOf() && startOf() >= `${f.date}T${f.time}`) return showErr(L('დასაწყისი დასასრულზე ადრე უნდა იყოს.', 'The start must be before the end.'));
+        // An old date’s message can still be fixed, but no date can be moved into the past.
+        if ((!d || f.date !== d.date || f.time !== d.time) && due(f) < new Date()) return showErr(L('ეს დრო უკვე გავიდა. აირჩიე მომავალი თარიღი.', 'That time has passed. Pick a future date.'));
+        busy = true; sync();
+        try {
+          const body = { sem: t.sem, course, kind: f.kind, title, date: f.date, time: f.time, start: startOf(), note: f.note.trim() || null };
+          const r = await call(d ? 'PUT' : 'POST', d ? '/deadlines/' + d.id : '/deadlines', body);
+          t.deadlines = [...t.deadlines.filter(x => x.id !== r.deadline.id), r.deadline];
+          dlg.close(); renderCourses($('view'));
+          toast(d ? L('შენახულია', 'Saved') : L('დაემატა', 'Added'));
+        } catch (er) { busy = false; if (!$('df')) return; sync(); showErr(errText(er)); }
+      };
+    };
+    const showErr = text => { const el = $('dErr'); el.hidden = false; el.textContent = text; };
+    draw();
+    dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+    dlg.showModal();
+  }
+
+  // The dates page again after the students' page.
+  addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (onDates()) { last = 0; fresh(); } });
   render();
   load();
+  // Keeps itself fresh: at once when the lecturer comes back to the page, then every 2 minutes. Not while a window is open.
+  const fresh = async () => {
+    if (document.hidden || !st.teach || document.querySelector('dialog[open]') || Date.now() - last < 2 * 60 * 1000) return;
+    last = Date.now(); askUnread();
+    try {
+      const t = await call('GET', '/teach' + (imp && imp.sem ? '?sem=' + encodeURIComponent(imp.sem) : ''));
+      if (JSON.stringify(t) !== JSON.stringify(st.teach) && !document.querySelector('dialog[open]')) { st.teach = t; if (onDates()) render(); }
+    } catch (e) { if (e.status === 401) location.replace('app.html'); }
+  };
+  setInterval(fresh, 20 * 1000);
+  document.addEventListener('visibilitychange', fresh);
 })();
 </script>
 </body>

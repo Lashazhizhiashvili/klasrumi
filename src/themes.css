@@ -1,0 +1,170 @@
+/* The themes (picked in themes.js), loaded after every other stylesheet. The plain dark and light looks are in
+   dashboard.css; each named theme here sets its own colours on [data-skin=name], so the picker's small pictures,
+   which carry the same attributes, are drawn in the theme's real colours.
+   In every theme red = 2 days or less, yellow = 3–6, blue = 7+, and white text on red and blue stays readable. */
+
+/* ---------- the button in the menu, and the picker ---------- */
+.th-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 9px;border:0;border-radius:14px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--field);color:var(--ink2);font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap}
+.th-btn:hover{color:var(--ink);background:var(--hover)}
+.dlg.thm{width:min(560px,calc(100vw - 32px))}
+.thm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;margin-top:16px}
+@media(max-width:520px){.thm-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.thm-o{display:block;cursor:pointer;position:relative}
+.thm-o input{position:absolute;opacity:0;width:1px;height:1px}
+.thm-n{display:block;margin-top:7px;font-size:14px;font-weight:600;color:var(--ink2);text-align:center}
+.thm-o input:checked~.thm-n{color:var(--ink);font-weight:800}
+.tt{display:flex;height:88px;overflow:hidden;border-radius:10px;background:var(--page);box-shadow:0 0 0 1px rgba(128,134,145,.45)}
+.thm-o:hover .tt{box-shadow:0 0 0 2px rgba(128,134,145,.8)}
+.thm-o input:checked+.tt{box-shadow:0 0 0 3px var(--card0),0 0 0 6px var(--pick)}
+.thm-o input:focus-visible+.tt{outline:3px solid var(--pick);outline-offset:8px}
+.thm{--card0:var(--card);--pick:var(--blue)}
+.tt-s{flex:none;width:26%;padding:9px 7px;display:flex;flex-direction:column;gap:6px;background:var(--side,var(--page));border-right:1px solid var(--line)}
+.tt-s i{height:5px;border-radius:3px;background:var(--side-ink,var(--mut));opacity:.75}
+.tt-s i:first-child{background:var(--act,#E6007E);opacity:1}
+.tt-m{flex:1;padding:9px;display:flex;flex-direction:column;gap:7px}
+.tt-h{height:9px;width:60%;border-radius:3px;background:var(--ink)}
+.tt-c{flex:1;padding:7px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:var(--r,6px)}
+.tt-c i{height:8px;width:46%;border-radius:3px}
+.tt-c i:nth-child(2){width:36%}.tt-c i:nth-child(3){width:56%}
+/* the two plain looks, spelled out for their pictures */
+.tt[data-theme=light]:not([data-skin]){--page:#F2F3F5;--card:#fff;--ink:#14161B;--mut:#5B626E;--line:#E3E5E9;--red:#D32F2F;--yel:#FFC72C;--blue:#1F5FD6;--r:6px}
+.tt[data-theme=dark]:not([data-skin]){--red:#E04848;--yel:#FFC72C;--r:6px}
+
+/* the white button on the big card: dark text in every theme */
+.hero a.btn-white,.hero a.btn-white:hover{color:#16181D}
+
+/* red words on dark cards */
+[data-theme=dark] :is(.dlg-del,.gm-note.bad,.gm-note .bad){color:#FF9D96}
+
+/* ---------- colours ---------- */
+/* Original Classroom: black bar, white page, thin grey lines, blue links */
+[data-skin=btu]{
+  --page:#fff;--card:#fff;--ink:#333;--ink2:#444;--mut:#6B6B6B;--mut2:#555;--line:#ddd;--line2:#ddd;--field:#ccc;--soft:#f5f5f5;--hover:#f5f5f5;
+  --blue:#337AB7;--blue-d:#23608F;--blue-l:#E6F0F8;--today:#F5F9FC;--red:#C9302C;--yel:#F0AD4E;--yel-ink:#2B2100;--over:#F9EDED;--done:#E6E6E6;
+  --lect:#23608F;--lect-h:#173F5F;--act:#337AB7;--act-h:#286090;--act-ink:#fff;--side:#222;--side-ink:#9d9d9d;--r:0}
+/* Notebook: squared paper, a blue cover, the red margin line */
+[data-skin=notebook]{
+  --page:#F6F9FD;--card:#fff;--ink:#172B57;--ink2:#33466F;--mut:#56678A;--mut2:#4A5B80;--line:#C6D6EB;--line2:#DCE6F3;--field:#B5C8E2;--soft:#EDF3FB;--hover:#E4EDF9;
+  --blue:#2458B8;--blue-d:#1C4796;--blue-l:#DEE9FA;--today:#F0F5FD;--red:#CF2E3A;--yel:#FFCB3D;--yel-ink:#2B2100;--over:#FDEEEF;--done:#E3EAF4;
+  --lect:#1F6F5C;--lect-h:#155245;--act:#2458B8;--act-h:#1C4796;--act-ink:#fff;--side:#23427E;--side-ink:#C9D7F0;--margin:#E79A9F;--r:3px}
+/* Chalkboard: a green board in a wooden frame */
+[data-skin=board]{
+  --page:#1D3A31;--card:#234539;--ink:#F4F6EF;--ink2:#DCE5DC;--mut:#B3C7BB;--mut2:#C2D2C8;--line:#55776A;--line2:#36594C;--field:#6B8C7F;--soft:#2C5145;--hover:#2F5649;
+  --blue:#2F74C0;--blue-d:#B4D8FF;--blue-l:#2A5560;--today:#284C40;--red:#C9443D;--yel:#F6D15A;--yel-ink:#2A2300;--over:#4A3A35;--done:#3A5D50;
+  --lect:#F6D98A;--lect-h:#FFE9B0;--act:#F6D15A;--act-h:#FFE08A;--act-ink:#2A2300;--side:#17302A;--side-ink:#DCE5DC;--wood:#94623A;--r:4px}
+/* Tbilisi night: plum sky, lit windows */
+[data-skin=tbilisi]{
+  --page:#1A1230;--card:#251B40;--ink:#F4EFFF;--ink2:#D8CFEC;--mut:#AEA2CB;--mut2:#BEB3D6;--line:#403161;--line2:#33274F;--field:#57467D;--soft:#30244F;--hover:#36295A;
+  --blue:#5F5BD0;--blue-d:#C9C4FF;--blue-l:#35296A;--today:#2C2150;--red:#CF3F58;--yel:#FFC14D;--yel-ink:#2A1A00;--over:#43203F;--done:#3A2E58;
+  --lect:#FFC98A;--lect-h:#FFDDB3;--act:#FFB547;--act-h:#FFC977;--act-ink:#2A1A00;--side:#150E28;--side-ink:#D8CFEC;--r:8px}
+/* Code: an editor, with its syntax colours */
+[data-skin=code]{
+  --page:#1E1E1E;--card:#252526;--ink:#E4E4E4;--ink2:#CCCCCC;--mut:#A0A0A0;--mut2:#B0B0B0;--line:#3C3C3C;--line2:#333333;--field:#4D4D4D;--soft:#2F2F31;--hover:#2A2D2E;
+  --blue:#0E70B5;--blue-d:#9CDCFE;--blue-l:#0B3350;--today:#22303A;--red:#CD3131;--yel:#E5C04B;--yel-ink:#241C00;--over:#3A2222;--done:#3A3A3B;
+  --lect:#89C072;--lect-h:#A9D797;--act:#0E70B5;--act-h:#1583D0;--act-ink:#fff;--side:#181818;--side-ink:#CCCCCC;--r:2px}
+
+/* ---------- shared by the named themes ---------- */
+[data-skin] .btn-main{background:var(--act);border-color:var(--act);color:var(--act-ink)}
+[data-skin] .btn-main:hover{background:var(--act-h);border-color:var(--act-h)}
+[data-skin] .side{background:var(--side);color:var(--side-ink)}
+[data-skin] .side .links a,[data-skin] .side .links a.to-classroom,[data-skin] .side .to-classroom-m{color:var(--side-ink)}
+[data-skin] .side .links a[aria-current=page]{color:var(--blue-d)}
+[data-theme=dark][data-skin] .grp{background:var(--blue-l);color:var(--blue-d)}
+[data-skin=board] a,[data-skin=tbilisi] a,[data-skin=code] a{color:var(--blue-d)}
+[data-skin] .mlist a,[data-skin] .dl .dl-title,[data-skin] .csec-h h3 a,[data-skin] .gcard-h h3 a{color:var(--ink)}
+[data-skin] .dl a.dl-title:hover{text-decoration:underline}
+[data-skin] .dl.done .dl-title{color:var(--mut)}
+[data-skin] :is(.card,.hero,.dlg,.glist,.ud,.wkbox,.banner){border-radius:var(--r)}
+[data-skin] :is(.chip,.cgrid .chip,.btn-line,.btn-main,.btn-white,.fbtn,.hbar .fbtn,.sent-btn,.search,.set,.grp,.th-btn,.sw,.sw i,.gm-row,.empty.free){border-radius:max(var(--r),3px)}
+
+/* schedule: small print on tinted boxes */
+[data-skin] .sched .ev .r{color:var(--ink2)}
+[data-skin] :is(.sched .ev.due :is(.k,.g),.gtable tr.mine.due :is(.gnum,.gmine,.tnum)){color:var(--ink)}
+[data-skin] :is(.sched .ev,.gdue){border-radius:var(--r)}
+
+/* ---------- Original Classroom ---------- */
+[data-skin=btu] body{font-family:"Helvetica Neue",Helvetica,Arial,"Noto Sans Georgian",sans-serif}
+[data-skin=btu] :is(.csec-h h3,.gcard-h h3,.sec-h,.head h1,.card h2,.dlg h2,.hero h2){font-weight:600}
+[data-skin=btu] .cgrid .csec-h{border-bottom:1px solid var(--line)}
+[data-skin=btu] .dl:first-child{border-top:0}
+[data-skin=btu] .dl:nth-child(even),[data-skin=btu] .lt li:nth-child(even){background:#f9f9f9}
+[data-skin=btu] .dl a.dl-title{color:var(--blue-d)}
+[data-skin=btu] .dl-title{font-weight:600}
+/* the coloured dot at the start of each table row */
+[data-skin=btu] .dl .band{width:10px;height:10px;border-radius:50%;align-self:center;margin-left:14px}
+/* the big card: a grey box with a coloured edge */
+[data-skin=btu] .hero{background:#f5f5f5;color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--red)}
+[data-skin=btu] .hero.lv-yel{border-left-color:var(--yel)}
+[data-skin=btu] .hero.lv-blue{border-left-color:var(--blue)}
+[data-skin=btu] .hero .count b{color:var(--red)}
+[data-skin=btu] .hero.lv-yel .count b{color:#8A5A00}
+[data-skin=btu] .hero.lv-blue .count b{color:var(--blue)}
+[data-skin=btu] .hero a.btn-white{background:var(--blue);color:#fff}
+[data-skin=btu] .fbtn[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+@media(min-width:761px){
+  /* the black bar across the top: name on the left, theme and language on the right */
+  [data-skin=btu] .app{padding-top:50px}
+  [data-skin=btu] .side{top:50px;height:calc(100vh - 50px);width:264px;padding:16px 0 16px 14px;background:none;border-right:0;gap:16px;color:var(--ink)}
+  [data-skin=btu] .side .logo{position:fixed;inset:0 0 auto 0;z-index:10;height:50px;padding:0 20px;background:#222;color:#bbb;font-size:18px;font-weight:500}
+  [data-skin=btu] .side .mark{transform:scale(.88)}
+  [data-skin=btu] .side .prefs{position:fixed;top:0;right:20px;z-index:11;height:50px;margin:0;padding:0;border:0;align-items:center}
+  [data-skin=btu] .main{padding-left:28px}
+  /* the menu: a boxed list of blue links */
+  [data-skin=btu] .side .links{gap:0}
+  [data-skin=btu] .side .links a,[data-skin=btu] .side .links a.to-classroom{height:42px;margin-top:-1px;border:1px solid var(--line);border-radius:0;color:#0074AD;font-size:15px;font-weight:400}
+  [data-skin=btu] .side .links a svg{display:none}
+  [data-skin=btu] .side .links a[aria-current=page]{background:#eee;color:var(--ink);font-weight:600}
+  [data-skin=btu] .side .syncbox{margin-top:auto;padding:0}
+}
+[data-skin=btu] .prefs .th-btn,[data-skin=btu] .prefs .sw{background:#333;box-shadow:inset 0 0 0 1px #555;color:#ccc}
+[data-skin=btu] .prefs .th-btn:hover{background:#444;color:#fff}
+[data-skin=btu] .prefs .sw b,[data-skin=btu] .prefs .pref:hover .sw b{color:#bbb}
+[data-skin=btu] .prefs .pref[aria-checked=false] .sw b:first-of-type,[data-skin=btu] .prefs .pref[aria-checked=true] .sw b:last-of-type{color:#fff}
+@media(max-width:760px){
+  [data-skin=btu] .side .logo,[data-skin=btu] .side .syncbox{color:#ccc;font-weight:500}
+  [data-skin=btu] .side .links{border-bottom:0}
+  [data-skin=btu] .side .links a[aria-current=page]{color:#fff;background:#080808;box-shadow:none;border-radius:0}
+}
+
+/* ---------- Notebook ---------- */
+[data-skin=notebook] body{background:
+  linear-gradient(rgba(74,124,196,.15) 1px,transparent 1px) 0 0/22px 22px,
+  linear-gradient(90deg,rgba(74,124,196,.15) 1px,transparent 1px) 0 0/22px 22px,var(--page)}
+[data-skin=notebook] .side{--ink:#fff;--ink2:#E3EBF9;--mut:#C9D7F0;--soft:#1B3567;--field:#5673AB;--hover:#2E5095;--line:#3D5C9A;--blue-d:#fff;--blue-l:#3560AE;--blue:#4C7FDB}
+[data-skin=notebook] #outBtn{color:#1C4796}
+[data-skin=notebook] .card{box-shadow:0 1px 3px rgba(23,43,87,.08)}
+[data-skin=notebook] .cgrid .csec-h{border-bottom:2px solid var(--margin)}
+[data-skin=notebook] .cgrid .dl:first-child{border-top:0}
+@media(min-width:761px){[data-skin=notebook] .main{min-height:100vh;border-left:2px solid var(--margin);margin-left:18px;padding-left:22px}}
+
+/* ---------- Chalkboard ---------- */
+[data-skin=board] body{background:
+  radial-gradient(60% 40% at 72% 18%,rgba(255,255,255,.055),transparent),
+  radial-gradient(45% 35% at 38% 78%,rgba(255,255,255,.045),transparent),var(--page);background-attachment:fixed}
+[data-skin=board] .side{border-right:8px solid var(--wood)}
+[data-skin=board] .cgrid .csec-h{border-bottom:1.5px dashed var(--line)}
+[data-skin=board] .cgrid .dl:first-child{border-top:0}
+/* the big card is drawn in chalk */
+[data-skin=board] .hero{background:rgba(255,255,255,.03);color:var(--ink);border:3px solid #F09A92}
+[data-skin=board] .hero.lv-yel{border-color:var(--yel)}
+[data-skin=board] .hero.lv-blue{border-color:#8CC2F5}
+[data-skin=board] .hero .count b{color:#FFB3AC}
+[data-skin=board] .hero.lv-yel .count b{color:var(--yel)}
+[data-skin=board] .hero.lv-blue .count b{color:#A9D3FB}
+@media(max-width:760px){[data-skin=board] .side{border-right:0;border-bottom:6px solid var(--wood)}}
+
+/* ---------- Tbilisi night ---------- */
+[data-skin=tbilisi] body{min-height:100vh;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 220' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%23271a48' d='M0 220V150Q150 95 330 120Q480 50 640 62Q790 70 900 118Q1050 90 1200 135V220Z'/%3E%3Cpath fill='none' stroke='%233b2a66' stroke-width='3' d='M640 62V6M640 24L628 62M640 24L652 62M633 44H647'/%3E%3Ccircle cx='640' cy='6' r='3' fill='%23ff6b6b'/%3E%3Cpath fill='%23150e28' d='M0 220V178H60V160L85 146L110 160V184H170V150H235V190H290V168H330V140H338L356 112L374 140H382V168H420V186H480V156H550V178H610V192H670V162L700 146L730 162V182H790V152H860V188H905V170H940V148H946L960 124L974 148H980V170H1020V182H1080V154H1150V176H1200V220Z'/%3E%3Cg fill='%23ffb547'%3E%3Cpath d='M78 166h7v9h-7zM92 166h7v9h-7zM182 160h7v9h-7zM198 160h7v9h-7zM214 176h7v9h-7zM352 146h7v14h-7zM492 166h7v9h-7zM524 166h7v9h-7zM508 184h7v9h-7zM694 168h7v9h-7zM802 162h7v9h-7zM834 162h7v9h-7zM818 180h7v9h-7zM957 152h6v12h-6zM1094 164h7v9h-7zM1126 180h7v9h-7z'/%3E%3C/g%3E%3C/svg%3E") center bottom/max(1200px,100%) auto no-repeat fixed,
+  linear-gradient(#1A1230 45%,#3A1F52) fixed}
+[data-skin=tbilisi] .side{border-right-color:#2B2047}
+
+/* ---------- Code ---------- */
+[data-skin=code] body{font-family:Consolas,"Cascadia Mono",Menlo,"Noto Sans Georgian",monospace}
+[data-skin=code] .card.csec{border-top:2px solid var(--blue)}
+[data-skin=code] .csec-h h3 a,[data-skin=code] .csec-h h3{color:#DCDCAA}
+[data-skin=code] .dl .dl-title{color:#9CDCFE}
+[data-skin=code] .dl.done .dl-title{color:var(--mut)}
+[data-skin=code] .dl-date,[data-skin=code] .lt .when{color:#E0A088}
+[data-skin=code] .dl-lect,[data-skin=code] .lt .n i{color:#89C072}
+@media(min-width:761px){[data-skin=code] .side .links a[aria-current=page]{border-radius:0;box-shadow:inset 2px 0 0 #3B9FE6}}

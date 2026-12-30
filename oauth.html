@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Klasrumi</title></head>
+<body>
+<script>
+// Google's sign-in window comes back here: hand the answer to the Klasrumi page that opened it, then close.
+new BroadcastChannel('klasrumi-oauth').postMessage(location.href);
+history.replaceState(null, '', location.pathname);
+setTimeout(() => window.close(), 100);
+</script>
+</body></html>

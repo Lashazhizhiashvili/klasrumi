@@ -1,0 +1,477 @@
+/* The look of every page: words and space, no boxes. Loaded after dashboard.css (or dash.css) and themes.css.
+   Colour does two jobs: how soon something is due (red, yellow, blue), and pink for the one main button. */
+
+/* ---------- the palette: an old Tbilisi balcony. Painted petrol wood, limewash, mist, brick and ochre ----------
+   light: balcony #1F5560, limewash #FBFCFC, mist #DFEAEB, ink #1B2D33, brick #A23F2C, ochre #75500B
+   dark:  neutral graphite, the colours only as small lights (a painted frame looked heavy here)
+   The logo's pink #E6007E is the site itself: where I am, buttons, today. Nothing else is pink. Brick is only for what is due within two days,
+   ochre for this week. Everything further away stays in the balcony colour. */
+html[data-theme=light]:not([data-skin]),.tt[data-theme=light]:not([data-skin]){
+  --page:#FBFCFC;--card:#FBFCFC;--ink:#1B2D33;--ink2:#3B4F56;--mut:#53676E;--mut2:#465A61;--line:#D3DFE1;--line2:#DFE8E9;--field:#A9BEC2;
+  --soft:#EAF1F2;--hover:#D3E1E3;--frame:#DFEAEB;--rail:#DFEAEB;--side:#DFEAEB;--side-ink:#53676E;--today:#EAF1F2;
+  --blue:#2C6C79;--blue-d:#1F5560;--blue-l:#D8E7E9;--red:#B24A35;--yel:#D9A441;--yel-ink:#33240A;--act:#E6007E;--act-h:#C4006B;--act-ink:#fff;--brand:#E6007E;--done:#DFE8E9;--over:#F7E4DF;
+  --t-red:#A23F2C;--t-yel:#75500B;--t-blue:#1F5560;--lect:#53676E;--lect-h:#1B2D33;--r:6px}
+html[data-theme=dark]:not([data-skin]),.tt[data-theme=dark]:not([data-skin]){
+  --page:#232627;--card:#232627;--ink:#F1F3F3;--ink2:#CED3D4;--mut:#A4ABAD;--mut2:#B3B9BB;--line:#3B4042;--line2:#323638;--field:#5B6265;
+  --soft:#2D3133;--hover:#33383A;--frame:#1A1C1D;--rail:#1A1C1D;--side:#1A1C1D;--side-ink:#A4ABAD;--today:#2D3133;
+  --blue:#5FA3B1;--blue-d:#9CCBD4;--blue-l:#2D3133;--red:#E8745C;--yel:#E3B455;--yel-ink:#33240A;--act:#E6007E;--act-h:#C4006B;--act-ink:#fff;--brand:#E6007E;--done:#3B4042;--over:#4A302B;
+  --t-red:#FF9B86;--t-yel:#EBC479;--t-blue:#9CCBD4;--lect:#A4ABAD;--lect-h:#F1F3F3;--r:6px}
+.tt:not([data-skin]) .lv-red{background:var(--red)}
+[data-skin]{--t-red:#B01E1E;--t-yel:#7D5200;--t-blue:var(--blue-d);--brand:var(--act);--frame:transparent}
+[data-skin][data-theme=dark]{--t-red:#FF9A92;--t-yel:var(--yel)}
+.t-red{color:var(--t-red)}.t-yel{color:var(--t-yel)}.t-blue{color:var(--t-blue)}.t-done{color:var(--mut)}
+::selection{background:color-mix(in srgb,var(--brand) 28%,transparent)}
+
+/* ---------- the frame ---------- */
+html:not([data-skin]) .side{background:var(--rail);border-color:transparent}
+html .links a,html .btn-line,html .btn-main{border-radius:8px}
+html:not([data-skin]) .links a{color:var(--ink2)}
+html:not([data-skin]) .links a:hover{color:var(--ink);background:var(--hover)}
+html:not([data-skin]) .links a[aria-current=page]{background:var(--hover);color:var(--ink)}
+html:not([data-skin]) .links a.to-classroom{color:var(--mut)}
+html:not([data-skin]) .sw i{background:var(--ink)}
+html:not([data-skin]) .pref[aria-checked=false] .sw b:first-of-type,html:not([data-skin]) .pref[aria-checked=true] .sw b:last-of-type{color:var(--page)}
+html:not([data-skin]) .prefs :is(.th-btn,.sw){background:none}
+html .prefs{border-top:0}
+html .side .gm-btn,html .side .gm-btn[data-st=on]{background:none;border-color:var(--field);color:var(--ink)}
+html .side .gm-btn:hover,html .side .gm-btn[data-st=on]:hover{background:var(--hover);border-color:var(--field)}
+html .side .gm-btn svg,html .side .gm-btn[data-st=on] svg{color:inherit}
+html[data-theme] .side .gm-btn .gm-state{padding:0;background:none;font-size:13px;font-weight:500;color:var(--mut)}
+html .btn-line{background:none;font-weight:600}
+html .btn-line:hover{background:var(--hover)}
+html .main,html .main:has(#view.wide){padding:44px 56px 64px}
+html #view,html #view.wide,html #view.full{max-width:1120px;gap:28px}
+.head h1,.next h1{font-size:34px;font-weight:700;line-height:1.25;letter-spacing:-.012em;text-wrap:balance;overflow-wrap:break-word}
+.head .sub{font-size:16px;color:var(--mut);max-width:68ch}
+.head .links2{gap:20px}
+.back{display:inline-flex;align-items:center;gap:4px;margin-left:-4px;font-size:15px}
+/* links in running text: ink with a soft underline */
+.main :is(.back,.head .links2 a,.reader .from a,.reader .acts a,.plain a,.next-t),[data-theme=dark] .main :is(.back,.head .links2 a,.reader .from a,.reader .acts a,.plain a,.next-t){color:var(--ink)}
+.main :is(.head .links2 a,.reader .from a,.reader .acts a,.plain a,a.next-t){text-decoration:underline;text-decoration-color:var(--field);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.main :is(.head .links2 a,.reader .from a,.reader .acts a,.plain a,a.next-t):hover{text-decoration-color:currentColor}
+
+/* boxes go: what's inside stands on the page */
+html .main .card{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+html .main .card.pad{padding:0}
+.main .empty{padding:0;border:0}
+
+/* ---------- home ---------- */
+.home{gap:0}
+.next p{margin-top:8px;font-size:17px;color:var(--ink2)}
+.next p span[class^=t-]{font-weight:700;white-space:nowrap}
+.next-t{font-weight:600}
+/* two weeks, one cell a day; a mark for each thing due */
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));margin:30px 0 34px;padding:6px;border-radius:12px;background:var(--soft)}
+.dy{display:flex;flex-direction:column;align-items:center;min-height:82px;padding:9px 2px;border:0;border-radius:8px;background:none;font:inherit;color:var(--mut);line-height:1.2}
+.dy-w{font-size:13px}
+.dy-n{margin-top:3px;font-size:20px;font-variant-numeric:tabular-nums}
+.dy.now .dy-w{color:var(--ink);font-weight:700}
+.dy.has .dy-n{color:var(--ink);font-weight:700}
+.dy-m{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:8px}
+.dy-m i{width:14px;height:8px;border-radius:2px}
+button.dy:hover{background:var(--hover)}
+.tabs{display:flex;gap:26px;margin-bottom:6px}
+.tab{padding:8px 0;border:0;border-bottom:2px solid transparent;background:none;font-size:15px;font-weight:500;color:var(--mut)}
+.tab:hover{color:var(--ink)}
+.tab[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+/* a course beside its quizzes and homework */
+.sh-c{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:0 40px;padding:18px 0 20px;border-top:1px solid var(--line)}
+.sh-c:first-child{border-top:0}
+.sh-c.flat{grid-template-columns:minmax(0,1fr)}
+.sh-h h3{font-size:18px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.sh-h{padding-top:8px}
+.main :is(.sh-h h3 a,.row a.row-t){color:var(--ink)}
+.main :is(.sh-h h3 a,.row a.row-t):hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.sh-who{margin-top:3px}
+html .main .tm-row{gap:2px 10px}
+html .main .tm-row b{font-size:14px;font-weight:400}
+html .main :is(.tm-row b,.tm-mail){color:var(--mut)}
+html .main .tm-mail:hover{color:var(--ink)}
+html .main .grp{padding:0;background:none;color:var(--mut);font-size:14px;font-weight:400}
+.row{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:8px 0}
+.row-b{flex:1}
+.row-t{display:block;font-size:17px;font-weight:500;line-height:1.35;overflow-wrap:break-word}
+.row.done .row-t{color:var(--mut)}
+.row-m{margin-top:2px;font-size:14px;color:var(--mut)}
+.row-m.note{color:var(--ink2);white-space:pre-wrap;max-width:62ch}
+.row-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-variant-numeric:tabular-nums}
+.row-d{font-size:14px;color:var(--ink2);line-height:1.45}
+.left{font-size:17px;font-weight:700;line-height:1.35;white-space:nowrap}
+.left.t-done{font-size:14px;font-weight:500}
+.row.lit{animation:lit 1.6s ease-out}
+@keyframes lit{0%,40%{background:var(--hover);box-shadow:-10px 0 0 var(--hover),10px 0 0 var(--hover)}}
+.sh-free{display:flex;align-items:center;gap:8px;padding:8px 0;color:var(--mut)}
+.sh-free svg{flex:none;color:#2BA56B}
+html .main .sent-btn{height:32px;padding:0 11px;border:1px solid var(--field);border-radius:6px;color:var(--ink2);font-weight:500;font-size:14px}
+html .main .sent-btn:hover{background:var(--hover);border-color:var(--mut);color:var(--ink)}
+
+/* ---------- schedule ---------- */
+p.wk{font-size:16px;color:var(--ink2)}
+html .main .weekgrid.sched{gap:4px}
+.sched .wday{padding:10px 8px 14px;border:0;border-radius:12px}
+html .main .sched .wday.today{background:var(--soft);border-radius:12px}
+.sched .wday-h{padding:0 6px 8px}
+html .main .sched .wday-h span,html .main .sched .wday.today .wday-h span{font-size:15px;font-weight:700;color:var(--ink)}
+.sched .wday-h em{font-weight:400}
+html .main .sched .ev{border-radius:8px;padding:9px 10px;border:0}
+html .main .sched .ev.cl:not(.due){background:var(--soft)}
+html .main .sched .wday.today .ev.cl:not(.due){background:var(--hover)}
+html .main .sched .ev.cl .k{font-weight:600;color:var(--ink)}
+html .main .sched .ev.cl .n{font-weight:500}
+html .main .sched .ev :is(.g,.r){font-weight:400;font-size:13px;color:var(--ink2);margin-top:1px}
+.sec-h{margin:14px 0 -8px;font-size:22px;font-weight:700}
+html .main .ggrid{grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:36px 44px}
+html .main .gcard.due{border:0}
+.gcard-h{padding:0 0 8px}
+.gcard-h h3{font-size:18px;font-weight:700}
+html .main .gcard-h h3 a{color:var(--ink)}
+.main .gdue{padding:0;background:none!important;font-weight:500}
+.main .gdue.lv-red{color:var(--t-red)}.main .gdue.lv-yel{color:var(--t-yel)}.main .gdue.lv-blue{color:var(--t-blue)}
+.main .gdue b{font-weight:700}
+.main .gtable{font-size:14px}
+.main .gtable :is(th,td){padding:7px 8px;border:0}
+.main .gtable th{font-size:13px;font-weight:400}
+html .main .gtable :is(.tday,.tnum,.gnum){font-size:14px;font-weight:500;color:var(--ink)}
+html .main .gtable tr.mine td{background:var(--soft)!important;color:var(--ink)}
+html .main .gtable tr.mine :is(.gnum,.tnum,.tday){font-weight:700}
+html .main .gtable tr.mine.due td:first-child{box-shadow:none;color:var(--ink)}
+.gtable tr.mine td:first-child{border-radius:8px 0 0 8px}.gtable tr.mine td:last-child{border-radius:0 8px 8px 0}
+html .main .gmine{font-weight:500;color:var(--mut)}
+
+/* ---------- messages ---------- */
+.main .mail{gap:48px;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.main .mlist{padding:0}
+.main .mlist a{margin:0 -12px;padding:11px 12px;border:0;border-radius:8px}
+html .main .mlist a[aria-current=true]{background:var(--soft);box-shadow:none}
+html .main .mlist a .sub{font-weight:600;color:var(--ink)}
+.main .mlist .who{font-size:14px}
+.main .mlist .c{font-size:14px;color:var(--mut)}
+.main .mlist .chip{display:block;margin-top:3px;padding:0;background:none;text-align:left;font-size:14px;font-weight:600}
+.main .mlist .chip.lv-red{color:var(--t-red)}.main .mlist .chip.lv-yel{color:var(--t-yel)}.main .mlist .chip.lv-blue{color:var(--t-blue)}.main .mlist .chip.lv-done{color:var(--mut);font-weight:400}
+.main .reader{padding:6px 0 0;position:sticky;top:32px}
+.main .reader h2{font-size:26px;font-weight:700}
+.main .found{padding:0;background:none}
+.main .found.lv-red{color:var(--t-red)}.main .found.lv-yel{color:var(--t-yel)}.main .found.lv-blue{color:var(--t-blue)}.main .found.lv-done{color:var(--mut)}
+.main .reader .body{font-size:17px;line-height:1.7;max-width:66ch}
+
+/* ---------- one course ---------- */
+.main .cols{gap:44px 64px}
+.main .col-main{gap:44px}.main .col-side{gap:36px;flex:1 1 260px}
+.main .card-head{padding:0 0 6px}
+.main .card h2{font-size:20px;font-weight:700}
+.main .total b{font-size:20px;font-weight:700}
+.main .glist .gl{border:0;padding-left:0;margin-left:0}
+html .main .gl-n{font-weight:500}
+html .main .gl-v em,html .main .gl.s-skipped .gl-v em{padding:0;background:none;font-size:14px;font-weight:500}
+html .main :is(.gl.s-skipped .gl-v em,.gl.s-skipped .gl-v b){color:var(--t-red)}
+html .main .gl.s-dated .gl-v em{color:var(--ink2)}
+.main .gl-set{padding:3px 9px;border-color:var(--field);border-radius:6px;background:none;color:var(--ink2);font-weight:500;font-size:13px}
+.main .gl-set:hover{background:var(--hover);border-color:var(--mut);color:var(--ink)}
+.main .flag{padding:0;background:none;font-weight:600}
+.main .flag.yes{color:#1D6B36}[data-theme=dark] .main .flag.yes{color:#8FD9A8}.main .flag.no{color:var(--t-red)}
+.main .plain li{border:0;padding:5px 0}
+html .main .plain .grp{padding-top:8px}
+
+/* ---------- students' notes ---------- */
+.main .nb-layout{gap:56px;margin-top:0}
+.main .nb-course{padding:9px 12px;border:0;border-radius:8px;background:none;font-weight:500}
+.main .nb-course:hover{background:var(--hover)}
+.main .nb-course[aria-pressed=true]{background:var(--soft);box-shadow:none;font-weight:700}
+.main .nb-courses{gap:2px}
+.main .nb-board{border-color:var(--field);border-radius:8px;background:none;font-weight:500}
+.main .nb-board[aria-pressed=true]{border-color:var(--ink);box-shadow:none;font-weight:700}
+.main .nb-board :is(em,i){padding:0;background:none;color:var(--mut);font-weight:500}
+.main .nb-form textarea{border-radius:8px}
+.main .nb-list{gap:0}
+.main .np{padding:16px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.main .np-h b{font-weight:700}
+.main .np-h em{padding:0;background:none;color:var(--mut);font-weight:400;font-size:14px}
+html .main .np.imp{padding:16px 18px;margin:8px 0;border:0;border-radius:12px;background:color-mix(in srgb,var(--yel) 17%,var(--page))}
+html .main .np-flag{padding:0;background:none;color:var(--t-yel);font-weight:700;font-size:14px}
+.main .np.imp p{font-size:17px;font-weight:500}
+
+/* ---------- lecturer ---------- */
+.main .cgrid.teach{display:block;max-width:860px}
+.teach .csec{display:grid!important;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:0 40px;padding:20px 0;border-top:1px solid var(--line)!important}
+.teach .csec:first-child{border-top:0!important}
+.teach .csec-h{display:block;padding:8px 0 0!important;border:0!important}
+.teach .csec-h h3{font-size:18px!important;font-weight:700}
+.teach .csec-r{display:none}
+.main .lt li{padding:8px 0;border:0;background:none;align-items:flex-start}
+.main .lt .n b{font-size:17px;font-weight:500;line-height:1.35}
+.main .lt .n i{font-size:14px}
+.main .lt .when{font-size:14px;font-weight:400}
+.main .lt .r{gap:3px}
+.main .lt .r>div{gap:14px}
+.main .lt .chip{padding:0;background:none;font-size:16px;font-weight:700}
+.main .lt .chip.lv-red{color:var(--t-red)}.main .lt .chip.lv-yel{color:var(--t-yel)}.main .lt .chip.lv-blue{color:var(--t-blue)}.main .lt .chip.lv-done{color:var(--mut);font-weight:400}
+.main .set{height:32px;padding:0 11px;border:1px solid var(--field);border-radius:6px;background:none;color:var(--ink2);font-size:14px;font-weight:500}
+.main .set:hover{background:var(--hover);border-color:var(--mut);color:var(--ink)}
+
+/* ---------- windows ---------- */
+html .dlg{border-radius:14px}
+html .dlg h2{font-weight:700}
+html .dlg .fbtn{border-radius:6px;font-weight:500;background:none}
+html .dlg .fbtn[aria-pressed=true]{background:var(--ink);color:var(--page)}
+
+/* ---------- themes with a drawing behind the page: one sheet of paper on it ---------- */
+:is([data-skin=notebook],[data-skin=tbilisi]) .main #view{padding:28px 32px;background:var(--card);border-radius:max(var(--r),4px)}
+:is([data-skin=notebook],[data-skin=tbilisi]) .main{padding:28px 32px 48px}
+[data-skin] .days,html[data-skin] .main .sched .wday.today,[data-skin] .main :is(.mlist a,.nb-course),html[data-skin] .main .sched .ev{border-radius:var(--r)}
+
+@media(max-width:1100px){
+  html .main,html .main:has(#view.wide){padding:36px 32px 56px}
+  .sh-c,.teach .csec{grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:0 28px}
+}
+@media(max-width:760px){
+  html .main,html .main:has(#view.wide){padding:26px 16px 48px}
+  html:not([data-skin]) .links a[aria-current=page]{background:none;border-radius:0;box-shadow:inset 0 -2px 0 var(--ink)}
+  html .side .links{border-bottom:0}
+  html[data-skin=btu] .side .gm-btn,html[data-skin=btu] .side .gm-btn .gm-state{color:#ddd;border-color:#555}
+  html[data-skin=btu] .side .gm-btn:hover{background:#333}
+  html #view,html #view.wide,html #view.full{gap:22px}
+  .head h1,.next h1{font-size:27px}
+  .next p{font-size:16px}
+  .days{grid-template-columns:repeat(7,minmax(0,1fr));margin:22px 0 24px}
+  .dy{min-height:68px;padding:7px 2px}
+  .dy-n{font-size:18px}.dy-m{margin-top:6px}
+  .sh-c,.teach .csec{grid-template-columns:minmax(0,1fr)}
+  .sh-h,.teach .csec-h{padding:0 0 6px!important}
+  .tab{padding:11px 0}
+  .row{gap:14px;padding:10px 0}
+  html .main .sent-btn,.main .set{height:38px}
+  .main .mail{grid-template-columns:minmax(0,1fr)}
+  .main .reader{position:static}
+  .main .reader .back{display:inline-flex}
+  .main .nb-layout{gap:20px}
+  .main .nb-course{background:var(--soft)}
+  .main .nb-course[aria-pressed=true]{background:var(--ink);color:var(--page)}
+  :is([data-skin=notebook],[data-skin=tbilisi]) .main{padding:12px 8px 32px!important}
+  :is([data-skin=notebook],[data-skin=tbilisi]) .main #view{padding:18px 14px}
+}
+
+/* corrections found while checking */
+.links a svg{flex:none}
+html .main .glist .gl.s-dated .gl-v em{background:none;color:var(--ink2)}
+html .main .card.reader h2{font-size:26px}
+html .next h1 .nb{white-space:nowrap}
+[data-skin=board] .main .mlist a[aria-current=true] .chip.lv-red{color:#FFB9B3}
+html[data-skin] .main .plain .grp{padding:8px 0 0;background:none}
+@media(max-width:760px){html:not([data-skin]) .side .links a{border:0}}
+/* the warning on top, with its sign-in button */
+#signInBtn{margin-left:6px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#signInBtn:disabled{opacity:.7;cursor:default}
+@media(max-width:760px){html .side #syncLine{display:block;grid-area:sync;align-self:center;font-size:13px}}
+
+/* ---------- lines: thin ones between things in a list, a clearer one between courses and sections ---------- */
+:root{--sep:color-mix(in srgb,var(--ink) 11%,transparent);--sep2:color-mix(in srgb,var(--ink) 26%,transparent)}
+html .main :is(.sh-c,.teach .csec){border-top:1px solid var(--sep2)!important}
+html .main :is(.sh-c,.teach .csec):first-child{border-top:0!important}
+html .main .tabs{border-bottom:1px solid var(--sep2)}
+html .main .tab{margin-bottom:-1px}
+html .main .row{padding:12px 0}
+html .main .sh-h,html .main .teach .csec-h{padding-top:12px!important}
+html .main .row+.row,html .main .lt li+li{border-top:1px solid var(--sep)}
+html .main .lt li{padding:12px 0}
+html .main .glist .gl+.gl,html .main .plain li+li:not(.grp){border-top:1px solid var(--sep)}
+html .main .plain li{padding:9px 0}
+html .main .gtable tbody tr:not(.cont) td{border-top:1px solid var(--sep)}
+html .main .np{border-top-color:var(--sep2)}
+/* messages: a line between letters, and one between the list and the open letter */
+html .main .mlist li+li{border-top:1px solid var(--sep)}
+html .main .mlist a{margin:4px -12px}
+/* schedule: a line between days */
+html .main .sec-h{padding-top:28px;border-top:1px solid var(--sep2)}
+@media(min-width:1101px){
+  html .main .col-side{border-left:1px solid var(--sep2);padding-left:32px}
+  html .main .cols{column-gap:32px;align-items:stretch}
+}
+@media(min-width:761px){
+  html:not([data-skin]) .side{border-right:1px solid var(--sep)}
+  html .main .mlist{border-right:1px solid var(--sep2);padding-right:32px}
+  html .main .mail{gap:32px;grid-template-columns:minmax(0,372px) minmax(0,1fr)}
+  html .main .sched .wday{position:relative}
+  html .main .sched .wday:not(.today)+.wday:not(.today)::before{content:"";position:absolute;left:-2px;top:12px;bottom:12px;width:1px;background:var(--sep2)}
+}
+html .main .col-main>.card+.card,html .main .col-side>.card+.card{padding-top:28px!important;border-top:1px solid var(--sep2)}
+html .main .col-main{gap:28px}html .main .col-side{gap:28px}
+@media(max-width:760px){
+  html .main .sh-h,html .main .teach .csec-h{padding:0 0 4px!important}
+  html .main .sched .wday+.wday{border-top:1px solid var(--sep2);border-radius:0}
+  html:not([data-skin]) .side{border-bottom:1px solid var(--sep)}
+}
+
+/* the schedule uses the whole window; each class: time, then its room, then the course */
+html #view.full{max-width:none}
+html .main .sched .ev .k{display:flex;flex-wrap:wrap;gap:0 10px}
+html .main .sched .ev .rm{font-weight:600;color:var(--ink2)}
+@media(min-width:761px){
+  html .main:has(#view.full){padding-left:32px;padding-right:32px}
+  html .main .sched .wday{padding-left:6px;padding-right:6px}
+}
+@media(min-width:1500px){html .main .sched .ev :is(.k,.n){font-size:16px}html .main .sched .ev .g{font-size:14px}}
+html #view.full .head .sub{max-width:none}
+/* a narrow window: three days in a row, so course names stay whole */
+@media(min-width:761px) and (max-width:1220px){
+  html .main .weekgrid.sched{min-width:0;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
+  html .main .sched .wday:nth-child(3n+1)::before{display:none}
+}
+@media(min-width:1221px) and (max-width:1340px){html .main .sched .ev{padding:8px 7px}html .main .sched .ev .k{font-size:13px;gap:0 5px}}
+html .side #syncLine:empty{display:none}
+
+/* ---------- how the palette is used ---------- */
+/* one painted frame: the menu and the top of every page are the same colour, the lists lie on the wall */
+html:not([data-skin]) .main{overflow-x:clip}
+html .main :is(.top,.head){margin:-44px 0 0;padding:44px 0 26px;border-image:conic-gradient(var(--frame) 0 0) fill 0/0/0 100vw}
+html[data-skin] .main :is(.top,.head){margin-top:0;padding:0;border-image:none}
+html:not([data-skin]) .side{border:0}
+html .main #view:has(>.head){gap:26px}
+.head .back{margin-bottom:14px}
+html .main .top{margin-bottom:26px;padding-bottom:18px}
+.next{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 32px}
+.next-left{flex:none;margin:0!important;font-size:20px!important;font-weight:700;white-space:nowrap}
+html .main .days{margin:22px 0 0;padding:0;background:none}
+.dy{min-height:76px}
+/* today is the painted day */
+.main .dy.now .dy-w{color:var(--ink);font-weight:700}
+.main .dy.now .dy-n{display:grid;place-items:center;min-width:34px;height:28px;margin-top:1px;border-radius:7px;background:var(--act);color:var(--act-ink);font-weight:700}
+.main .dy.now .dy-m{margin-top:6px}
+.main .dy .dy-w{color:var(--mut2)}
+.main .dy.has .dy-w{color:var(--ink)}
+.main .dy:not(.has):not(.now) .dy-n{color:var(--mut2)}
+html .main button.dy:hover{background:var(--hover)}
+/* time left: brick on a light wash when it's close; otherwise just its colour */
+.pill{padding:3px 10px;border-radius:6px}
+html .main :is(.row .left.t-red,.lt .chip.lv-red,.next-left.t-red){padding:2px 10px;border-radius:6px;background:color-mix(in srgb,var(--red) 17%,var(--page));color:var(--t-red)}
+html .main .row .left.t-red{margin:3px -10px 0 0}
+html .main .row.soon .row-t{font-weight:700}
+/* where I am */
+html .main .tab[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--brand)}
+html:not([data-skin]) .links a[aria-current=page]{background:var(--page);color:var(--ink)}
+html:not([data-skin]) .links a[aria-current=page] svg{color:var(--brand)}
+html:not([data-skin]) .btn-main{background:var(--act);color:var(--act-ink)}
+html:not([data-skin]) .btn-main:hover{background:var(--act-h)}
+html:not([data-skin]) .side .gm-btn svg{color:var(--brand)}
+html .dl-mine{color:var(--mut)}
+html .nb-imp,html .nb-imp svg{color:var(--t-yel)!important}
+html .nb-imp input{accent-color:var(--act)}
+html .ph-site a{color:var(--ink)}
+/* schedule: classes in mist, what is due in its own light wash */
+html .main .sched .wday.today .wday-h span{color:var(--ink)}
+html .main .sched .wday.today .wday-h em{color:var(--ink2)}
+html .main p.wk{color:var(--ink2)}
+html[data-skin] .main .sh-who .grp{background:none;color:var(--mut)}
+@media(max-width:1100px){html:not([data-skin]) .main :is(.top,.head){margin-top:-36px;padding-top:36px}}
+@media(max-width:760px){
+  html:not([data-skin]) .main :is(.top,.head){margin-top:-26px;padding-top:20px}
+  html:not([data-skin]) .side{border-bottom:0}
+  html:not([data-skin]) .links a[aria-current=page]{background:linear-gradient(var(--brand),var(--brand)) bottom/100% 3px no-repeat;box-shadow:none}
+  .next{flex-direction:column;align-items:flex-start}
+  html .main .days{margin-top:18px}
+}
+/* links in running text and in the menu follow the palette too */
+html:not([data-skin]) .side .links a{color:var(--ink2)}
+html:not([data-skin]) .to-classroom-m{color:var(--ink2)}
+html:not([data-skin]) .side .links a[aria-current=page]{color:var(--ink)}
+html:not([data-skin]) .reader .body a{color:var(--t-blue)}
+html[data-skin] .side .btn-line{background:var(--card);color:var(--ink)}
+/* dark: no tinted washes, they turn brown. The colour is in the words */
+html[data-theme=dark]:not([data-skin]) .main .lt .chip.lv-red{margin-right:0;padding:0;background:none}
+html[data-theme=dark]:not([data-skin]) .links a[aria-current=page]{background:var(--hover)}
+@media(max-width:760px){html[data-theme=dark]:not([data-skin]) .links a[aria-current=page]{background:linear-gradient(var(--brand),var(--brand)) bottom/100% 3px no-repeat}}
+
+/* ---------- Notifications window: plain lines, and the state under the bell as plain text when on too ---------- */
+html .dlg .gm-row{margin:0;padding:13px 0;border-radius:0;background:none;border-top:1px solid var(--line)}
+html .dlg h2+.gm-row{border-top:0}
+html .dlg .gm-row+.gm-note{margin:-4px 0 14px}
+html .dlg .btn-main{margin-top:14px}
+/* cancel and add side by side: one line, one height */
+html .dlg .addf-b{align-items:center}
+html .dlg .addf-b :is(.btn-line,.btn-main){width:auto;height:40px;margin-top:0;margin-bottom:0}
+html[data-theme] .side .gm-btn[data-st] .gm-state[data-st]{padding:0;background:none;color:var(--mut)}
+html .dlg .gm-row>span{min-width:0}
+html .dlg .gm-row .gm-sw{flex:none}
+
+/* ---------- the logo's pink: the week in a box, lecturers' names ---------- */
+html{--pink-t:#B8005F}
+html[data-theme=dark]{--pink-t:#FF85C0}
+html .main p.wk{padding:14px 24px;border-radius:10px;background:#FF0A8A;color:#fff;font-size:23px;font-weight:800;line-height:1.25;text-shadow:0 0 6px rgba(255,255,255,.55),0 0 18px rgba(255,255,255,.55)}
+@media(max-width:760px){html .main p.wk{padding:12px 18px;font-size:20px}}
+@media(min-width:1000px){html .main .head:has(>p.wk){flex-wrap:nowrap;gap:32px}html .main .head>p.wk{flex:none}}
+a.logo,a.logo:hover{color:inherit;text-decoration:none}
+html[data-skin] .main p.wk{border-radius:var(--r)}
+html .main :is(.lec,.tm-row b,.tm-mail){color:var(--pink-t)}
+html .main .tm-row b{font-weight:500}
+html .main .tm-mail:hover b{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- everything done ---------- */
+html .main .sh-free{color:var(--ink);font-weight:600}
+.sh-free svg{width:22px;height:22px}
+html .main .all-done{display:block}
+.all-done h1{display:flex;align-items:center;gap:12px}
+.all-done h1 svg{flex:none;width:38px;height:38px;color:#2BA56B}
+
+/* ---------- a deadline's day: a box in its own full colour, white on it, in every theme ---------- */
+html{--box-red:#B3261E;--box-yel:#A66200;--box-blue:#1B5E6E}
+html .main .dy:is(.lv-red,.lv-yel,.lv-blue){background:none}
+html .main .dy.has:not(.now) .dy-n{color:#fff}
+.main .dy.has:not(.now) .dy-m{display:none}
+html[data-theme][data-theme][data-theme][data-theme] .main :is(.dy.lv-red:not(.now) .dy-n,.dy-m .lv-red,.row .left.t-red,.next-left.t-red,.sched .ev.due.lv-red){background:var(--box-red)}
+html[data-theme][data-theme][data-theme][data-theme] .main :is(.dy.lv-yel:not(.now) .dy-n,.dy-m .lv-yel,.row .left.t-yel,.next-left.t-yel,.sched .ev.due.lv-yel){background:var(--box-yel)}
+html[data-theme][data-theme][data-theme][data-theme] .main :is(.dy.lv-blue:not(.now) .dy-n,.dy-m .lv-blue,.row .left.t-blue,.next-left.t-blue,.sched .ev.due.lv-blue){background:var(--box-blue)}
+html[data-theme] .main :is(.row .left,.next-left):is(.t-red,.t-yel,.t-blue){margin:4px 0 0!important;padding:3px 10px;border-radius:6px;color:#fff}
+html[data-theme] .main .next-left.next-left{margin:0!important;padding:5px 13px}
+html[data-theme][data-theme] .main .sched .ev.due:is(.lv-red,.lv-yel,.lv-blue) :is(.k,.k span,.n,.g,.r,.rm){color:#fff}
+html[data-skin] .main :is(.dy .dy-n,.row .left,.next-left){border-radius:max(var(--r),3px)}
+
+/* bigger deadline boxes: the day (today the same size, so the row stays even) and the time left */
+html .main .dy:is(.has,.now) .dy-n{display:grid;place-items:center;width:min(52px,100%);min-width:0;height:46px;margin-top:4px;border-radius:9px;font-size:24px}
+html .main .dy:not(.has):not(.now) .dy-n{display:grid;place-items:center;height:46px;margin-top:4px}
+html[data-theme][data-theme] .main .row .left:is(.t-red,.t-yel,.t-blue){margin-top:6px!important;padding:7px 14px;border-radius:8px;font-size:19px}
+html[data-theme][data-theme] .main .next-left.next-left{padding:10px 18px;border-radius:9px;font-size:23px!important}
+html[data-skin][data-theme] .main :is(.dy .dy-n,.row .left,.next-left){border-radius:max(var(--r),3px)}
+@media(max-width:760px){html .main .dy:is(.has,.now) .dy-n{width:min(44px,100%);height:42px;font-size:21px}html .main .dy:not(.has):not(.now) .dy-n{height:42px}
+  html[data-theme][data-theme] .main .row .left:is(.t-red,.t-yel,.t-blue){padding:6px 12px;font-size:18px}}
+
+/* ---------- back to the original Classroom: the twin of the button Klasrumi puts on Classroom's own pages (content.js) ---------- */
+.old-classroom{position:fixed;right:20px;bottom:20px;z-index:20;padding:12px 20px;border-radius:999px;background:#1F5FD6;color:#fff;font-size:15px;font-weight:600;line-height:1.2;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.old-classroom:hover{background:#184DB0}
+html[data-theme] .old-classroom{color:#fff}
+@media(max-width:760px){.old-classroom{right:12px;bottom:12px;padding:10px 16px;font-size:14px}}
+html .main,html .main:has(#view.wide){padding-bottom:96px}
+
+/* ---------- GPA ---------- */
+.gpa{display:grid;gap:26px;max-width:760px}
+.gpa ul{margin:0;padding:0;list-style:none}
+.gpa input{width:92px;height:46px;padding:0 10px;border:1px solid var(--field);border-radius:8px;background:var(--page);color:var(--ink);font:inherit;font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.gpa input::-webkit-inner-spin-button{appearance:none;margin:0}
+.gpa-top{display:flex;flex-wrap:wrap;gap:20px 56px}
+.gpa-top p{display:grid;gap:6px;align-content:space-between;margin:0}
+.gpa-top :is(span,label){font-size:16px;color:var(--mut)}
+.gpa-top b{font-size:44px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.gpa-top .gpa-end{color:var(--brand)}
+html[data-theme=dark]:not([data-skin]) .gpa-top .gpa-end,html[data-theme=dark]:not([data-skin]) .gpa-l strong{color:#FF0A8A}
+.gpa-top input{width:112px;height:50px;font-size:26px}
+.gpa-own{display:flex;flex-wrap:wrap;align-items:end;gap:14px 28px}
+.gpa-own label{display:grid;gap:6px;font-size:15px;color:var(--ink2)}
+.gpa-own .hint{flex:1 1 100%}
+.gpa .hint{margin:0;max-width:68ch}
+.gpa-say{margin:0;font-size:20px;font-weight:700}
+.gpa-l li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:20px;padding:13px 0}
+.gpa-l li+li{border-top:1px solid var(--line)}
+.gpa-n b{display:block;font-size:17px;font-weight:600;line-height:1.35}
+.gpa-n span{display:block;font-size:14px;color:var(--mut)}
+.gpa-n em{display:block;font-style:normal;font-size:14px;font-weight:600;color:var(--t-red)}
+.gpa-l strong{min-width:56px;text-align:right;font-size:24px;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums}
+.gpa-l label{display:flex;align-items:center;gap:12px}
+.gpa-l label span{width:16px;font-size:18px;font-weight:700}
+@media(max-width:760px){
+  .gpa-top{gap:18px 28px}.gpa-top b{font-size:34px}.gpa-top input{width:92px;height:42px;font-size:21px}
+  .gpa-l li{gap:10px}.gpa-l input{width:64px;padding:0 4px}.gpa-l strong{min-width:44px;font-size:20px}.gpa-l label{gap:8px}
+}
+/* a coloured menu: the notifications button takes the menu's own colours */
+html[data-skin=notebook] .side .gm-btn,html[data-skin=notebook] .side .gm-btn[data-st]{background:none;border-color:rgba(255,255,255,.45);color:#fff}
+html[data-skin=notebook] .side .gm-btn[data-st]:hover{background:rgba(255,255,255,.12)}
+/* Google Classroom: the second button under the menu; connecting is done on a computer, so not on a narrow screen */
+@media(max-width:760px){.side #gcBtn{display:none}}
+#gcDlg .lnk{margin-top:14px}
