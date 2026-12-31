@@ -240,5 +240,7 @@
     }
     return f;
   }
-  root.BTUModel = { gpaPoint, gpaOf, gpaCourse, gpaPlan, buildItems, googleItems, googleCourse, remindList, gradeList, undated, remaining, daysUntil, dueOf, emptyUser, semesterWeek, mondayOfWeek, classInWeek, sameWeek, TYPE_LABEL, SOURCE_LABEL };
+  // My notification switches: all on until the student turns one off; only what was changed is saved.
+  const notifyWants = saved => ({ browser: true, phone: true, remind: true, gmail: true, ...saved });
+  root.BTUModel = { notifyWants, gpaPoint, gpaOf, gpaCourse, gpaPlan, buildItems, googleItems, googleCourse, remindList, gradeList, undated, remaining, daysUntil, dueOf, emptyUser, semesterWeek, mondayOfWeek, classInWeek, sameWeek, TYPE_LABEL, SOURCE_LABEL };
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -593,7 +593,7 @@ async function lectRefresh() {
   try {
     await syncCourses();
     const r = await BD.deadlines(data.semester);
-    if (r.notify && !ntBusy) { want = { ...want, ...r.notify }; if (!WEB) await store.set({ btuNotify: want }); paintNoti(); }
+    if (r.notify && !ntBusy ) { want = { ...want, ...r.notify }; if (!WEB) await store.set({ btuNotify: want }); paintNoti(); }
     if (!lectKnown || JSON.stringify(r.deadlines) !== JSON.stringify(lect)) {
       lectKnown = true; lect = r.deadlines; await store.set({ btuLect: lect }); render(true); }
     askBadge();
@@ -729,7 +729,14 @@ function toast(text, undo) {
 
 
 // ---------- events ----------
+// A window closing under a double click: its second click must not land on a tab behind it.
+let closedAt = -1e4;
+const dlgOpen = () => !!document.querySelector('dialog[open]');
+document.addEventListener('close', () => { closedAt = performance.now(); }, true);
+// The click that closes it counts too: "close" itself may be told only after the second click.
+document.addEventListener('click', () => { if (dlgOpen()) closedAt = performance.now(); }, true);
 document.addEventListener('click', e => {
+  if (e.isTrusted && !dlgOpen() && performance.now() - closedAt < 400) return; // (the browser counts it as a new, single click)
   // Lecturer's name → their e-mail goes to the clipboard, and a note says so.
   const m = e.target.closest('.tm-mail');
   if (m) { copyText(m.dataset.copy).then(ok => { if (ok) KlMotion.tick(m); toast(ok ? L('დაკოპირდა', 'Copied') : L('ვერ დაკოპირდა', 'Could not copy')); }); return; }
@@ -886,11 +893,11 @@ setInterval(async () => { if (syncing && hasChrome) applySyncState((await store.
 //            Students Notes one; the background uploads a copy after each refresh, btuCloud), and one press on the phone.
 //   remind:  24 and 3 hours before each deadline, in both.
 //   gmail:   an e-mail from my own Gmail to myself (Google's window: send mail + e-mail address only).
-// All wanted from the start (btuNotify). Signed in, the first three are the account's (server): changed here, on the
-// website or on the phone, they change everywhere. The window opens by itself the first time.
+// All on from the start (btuNotify keeps what was changed). Signed in, the first three are the account's (server): changed here, on the
+// website or on the phone, they change everywhere.
 const G = self.KlasrumiGmail;
 const SITE = 'https://klasrumi.pages.dev';
-let gm = {}, ph = { me: null, cloud: null }, WANT = { browser: true, phone: true, remind: true, gmail: true }, want = WANT, ntBusy = '', ntNote = '';
+let gm = {}, ph = { me: null, cloud: null }, want = M.notifyWants(), ntBusy = '', ntNote = '';
 const ntDlg = $('notiDlg');
 // Preview only (plain page): ?gmail=on / ?gmail=reauth shows those states with made-up values.
 const GM_DEMO = !hasChrome && (location.search.match(/[?&]gmail=(on|reauth)\b/) || [])[1];
@@ -899,7 +906,7 @@ async function ntLoad() {
   if (BD) ph.me = await BD.load();
   if (hasChrome) {
     const s = await store.get(['btuGmail', 'btuCloud', 'btuNotify']);
-    gm = s.btuGmail || {}; ph.cloud = s.btuCloud || null; want = { ...WANT, ...s.btuNotify };
+    gm = s.btuGmail || {}; ph.cloud = s.btuCloud || null; want = M.notifyWants(s.btuNotify);
     // The account's switches, as they are now (perhaps changed on the phone).
     if (ph.me && !WEB && !ntBusy) BD.notify().then(n => { if (!ntBusy) { want = { ...want, ...n }; store.set({ btuNotify: want }); paintNoti(); } }).catch(() => { /* offline: as last known */ });
   } else if (GM_DEMO) gm = { on: true, email: 'student@gmail.com', lastSent: Date.now() - 42 * 60000, error: GM_DEMO === 'reauth' ? 'reauth' : null, pending: GM_DEMO === 'reauth' ? [{}, {}] : [] };
@@ -938,7 +945,7 @@ function paintNoti() {
     ${m.phone || m.gmail ? `<button class="btn-main" id="ntOn" type="button" ${dis}>${ntBusy === 'on' ? L('ველოდები Google-ს…', 'Waiting for Google…') : L('ჩართვა', 'Turn on')}</button>
     <p class="gm-note nt-why">${m.phone && m.gmail ? L('Google ორჯერ გკითხავს: ჯერ BTU-ს ანგარიშით შესვლას, მერე შენთვის წერილის გაგზავნის ნებას. შენს ფოსტას ვერ წავიკითხავ.', 'Google asks twice: first to sign in with your BTU account, then for permission to send you e-mail. Your mail can’t be read.')
       : m.phone ? L('Google BTU-ს ანგარიშით შესვლას გთხოვს.', 'Google asks you to sign in with your BTU account.')
-      : L('Google წერილის გაგზავნის ნებას გკითხავს. შენს ფოსტას ვერ წავიკითხავ. თუ BTU-ს ანგარიშმა არ დაუშვა, აირჩიე პირადი Gmail.', 'Google asks for permission to send e-mail. Your mail can’t be read. If a BTU account doesn’t allow it, pick a personal Gmail.')}${m.phone ? ' ' + L('ტელეფონისთვის შენი საგნების, ქულებისა და შეტყობინებების ასლი კლასრუმის სერვერზე შეინახება; მხოლოდ შენ ხედავ.', 'For the phone, a copy of your courses, grades and messages is kept on Klasrumi’s server; only you can see it.') : ''}</p>` : ''}`;
+      : L('Google წერილის გაგზავნის ნებას გკითხავს. შენს ფოსტას ვერ წავიკითხავ. აირჩიე BTU-ს ელფოსტა.', 'Google asks for permission to send e-mail. Your mail can’t be read. Pick your BTU e-mail.')}${m.phone ? ' ' + L('ტელეფონისთვის შენი საგნების, ქულებისა და შეტყობინებების ასლი კლასრუმის სერვერზე შეინახება; მხოლოდ შენ ხედავ.', 'For the phone, a copy of your courses, grades and messages is kept on Klasrumi’s server; only you can see it.') : ''}</p>` : ''}`;
 }
 const closedWindow = m => /cancel|closed|did not approve|access_denied/i.test(m);
 async function saveWant(w) {
@@ -957,8 +964,9 @@ async function phoneOn() {
   if (hasChrome) chrome.runtime.sendMessage({ type: 'cloud-now' }).catch(() => {});
 }
 async function gmailOn() {
-  const token = await G.getToken({ interactive: true, email: gm.error === 'reauth' ? gm.email : undefined });
+  const token = await G.getToken({ interactive: true, email: ((await store.get('btuOwner')).btuOwner || {}).email });
   const email = await G.whoAmI(token);
+  if (!/@btu\.edu\.ge$/i.test(email)) { await G.revoke(); throw new Error('not-btu'); }
   gm = { ...gm, on: true, email, error: null };
   await store.set({ btuGmail: gm });
   chrome.runtime.sendMessage({ type: 'gmail-flush' }).catch(() => {}); // waiting e-mails, if any
@@ -969,7 +977,7 @@ async function turnOn() {
   ntBusy = 'on'; ntNote = ''; paintNoti();
   if (m.phone) try { await phoneOn(); } catch (e) { notes.push(L('ტელეფონი: ', 'Phone: ') + (closedWindow(e.message) ? L('Google-ის ფანჯარა დაიხურა. სცადე ისევ.', 'the Google window was closed. Try again.') : nbErr(e))); }
   paintNoti();
-  if (m.gmail) try { await gmailOn(); } catch (e) { notes.push('Gmail: ' + (closedWindow(String(e && e.message || e)) ? L('Google-ის ფანჯარა დაიხურა ან ნება არ მიეცი. სცადე ისევ, ან გამორთე.', 'the Google window was closed or permission wasn’t given. Try again, or switch it off.') : L('ვერ დავუკავშირდი Google-ს. სცადე ისევ.', 'couldn’t connect to Google. Try again.'))); }
+  if (m.gmail) try { await gmailOn(); } catch (e) { notes.push('Gmail: ' + (/not-btu/.test(e && e.message) ? L('აირჩიე BTU-ს ელფოსტა (@btu.edu.ge).', 'pick your BTU e-mail (@btu.edu.ge).') : closedWindow(String(e && e.message || e)) ? L('Google-ის ფანჯარა დაიხურა ან ნება არ მიეცი. სცადე ისევ, ან გამორთე.', 'the Google window was closed or permission wasn’t given. Try again, or switch it off.') : L('ვერ დავუკავშირდი Google-ს. სცადე ისევ.', 'couldn’t connect to Google. Try again.'))); }
   ntBusy = ''; ntNote = notes.join(' '); paintNoti();
 }
 async function gmailOff() { await G.revoke(); gm = { on: false }; await store.set({ btuGmail: gm }); }
@@ -977,7 +985,7 @@ async function gmTest() {
   ntBusy = 'test'; ntNote = ''; paintNoti();
   try {
     let token;
-    try { token = await G.getToken({ email: gm.email }); } catch (e) { token = await G.getToken({ interactive: true, email: gm.email }); }
+    try { token = await G.getToken({ email: gm.email }); } catch (e) { await gmailOn(); token = await G.getToken({ email: gm.email }); }
     await G.send(token, gm.email, [{ kind: L('სატესტო წერილი', 'Test e-mail'), title: L('ასე მოგივა ახალი დავალება', 'This is how a new assignment arrives'), course: L('კლასრუმი', 'Klasrumi'), when: L('ვადა 10.12, 23:59', 'due 10.12, 23:59'), url: '' }], EN());
     toast(L('გაიგზავნა', 'Sent'));
   } catch (e) { ntNote = L('სატესტო წერილი ვერ გაიგზავნა.', 'The test e-mail couldn’t be sent.'); }
@@ -1007,15 +1015,6 @@ ntDlg.addEventListener('click', async e => {
   paintNoti();
   const again = $(t.id); if (again) again.focus();
 });
-// Once, by itself: after the first refresh has brought my courses. Closing it is an answer too; the bell stays.
-async function ntOffer() {
-  if (!hasChrome || self.KLASRUMI_WEB || !data || ntDlg.open || document.querySelector('dialog[open]')) return;
-  if ((await store.get('btuNotifyAsked')).btuNotifyAsked) return;
-  await ntLoad();
-  const m = missing(); if (!m.phone && !m.gmail) return;
-  await store.set({ btuNotifyAsked: true });
-  if (!ntDlg.open) { ntDlg.showModal(); paintNoti(); }
-}
 if (hasChrome) chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && (ch.btuCloud || ch.boardSession)) ntLoad();
   // Signed out by the background (another Classroom account): forget the last student's boards too.
   if (area === 'local' && ch.boardSession && !ch.boardSession.newValue) { Object.assign(nb, { me: null, ready: false, synced: '', err: '' }); if (loaded) render(true); }
@@ -1028,10 +1027,12 @@ const GC = self.KlasrumiGClass, gcDlg = $('gcDlg');
 // Preview only (plain page): ?gc, ?gc=on, ?gc=reauth show the button and its window.
 const GC_DEMO = !hasChrome && (location.search.match(/[?&]gc(?:=(on|reauth))?(?:&|$)/) || null);
 let gc = {}, gcBusy = '', gcNote = '', gcOld = false;
+let gcFirst = false, gcAsked = false; // first: opened by itself and stays until Google Classroom is connected
 async function gcLoad() {
   if (GC_DEMO) gc = GC_DEMO[1] ? { on: true, email: 'student@btu.edu.ge', error: GC_DEMO[1] === 'reauth' ? 'reauth' : null } : {};
   else if (GC && GC.available()) gc = (await store.get('btuGClass')).btuGClass || {};
   else return;
+  if (gcFirst && gc.on && !gcBusy) { gcFirst = false; gcDlg.close(); } // connected in another tab
   $('gcBtn').hidden = false; paintGc();
 }
 function paintGc() {
@@ -1039,14 +1040,14 @@ function paintGc() {
   $('gcState').textContent = { off: L('დაუკავშირებელი', 'Not connected'), on: L('დაკავშირებულია', 'Connected'), bad: L('შეჩერდა', 'Paused') }[st];
   $('gcState').dataset.st = $('gcBtn').dataset.st = st;
   if (!gcDlg.open) return;
-  gcDlg.innerHTML = `<form method="dialog" class="dlg-x"><button class="x" aria-label="${L('დახურვა', 'Close')}">×</button></form>
-    <h2 id="gcTitle">Google Classroom</h2>
+  gcDlg.innerHTML = `${gcFirst ? '' : `<form method="dialog" class="dlg-x"><button class="x" aria-label="${L('დახურვა', 'Close')}">×</button></form>`}
+    <h2 id="gcTitle">${gcFirst && st === 'off' ? L('დააკავშირე Google Classroom', 'Connect Google Classroom') : 'Google Classroom'}</h2>
     ${st === 'on' ? `<p class="gm-note ok">${L('დაკავშირებულია:', 'Connected:')} <b>${esc(gc.email || '')}</b></p><p class="gm-note">${L('ვადები მთავარ გვერდზე თავისით ჩნდება.', 'Due dates show up on the home page by themselves.')}</p>${gcCourses()}`
-      : `<p class="gm-note">${st === 'bad' ? L('Google-მა კავშირი შეწყვიტა. დააკავშირე თავიდან.', 'Google ended the connection. Connect again.') : L('ლექტორი დავალებებს Google Classroom-ში დებს? მათი ვადები აქაც გამოჩნდება.', 'Does a lecturer post on Google Classroom? Those due dates will show up here too.')}</p>
+      : `<p class="gm-note">${st === 'bad' ? L('Google-მა კავშირი შეწყვიტა. დააკავშირე თავიდან.', 'Google ended the connection. Connect again.') : gcFirst ? L('ზოგი ლექტორი დავალებებს მხოლოდ იქ დებს. გასაგრძელებლად დააკავშირე შენი BTU-ს ელფოსტით.', 'Some lecturers post only there. Connect it with your BTU e-mail to continue.') : L('ლექტორი დავალებებს Google Classroom-ში დებს? მათი ვადები აქაც გამოჩნდება.', 'Does a lecturer post on Google Classroom? Those due dates will show up here too.')}</p>
         <p class="gm-note">${L('ვკითხულობ მხოლოდ შენს კურსებს, დავალებებს და განცხადებებს. ვერაფერს შევცვლი. თუ კლასრუმში შესული ხარ, ვადები შენს ანგარიშშიც შეინახება, რომ ტელეფონზეც ნახო.', 'Only your courses, assignments and announcements are read. Nothing can be changed. If you are signed in to Klasrumi, the due dates are saved in your account too, so you see them on your phone.')}</p>`}
     ${gcNote ? `<p class="gm-note bad" role="alert">${esc(gcNote)}</p>` : ''}
     ${gcOld ? `<button class="btn-main" id="gcReload" type="button">${L('განახლება', 'Update')}</button>` : st === 'on' ? '' : `<button class="btn-main" id="gcOn" type="button" ${dis}>${gcBusy === 'on' ? L('ველოდები Google-ს…', 'Waiting for Google…') : L('დაკავშირება', 'Connect')}</button>`}
-    ${gc.on ? `<button class="lnk" id="gcOff" type="button" ${dis}>${L('გათიშვა', 'Disconnect')}</button>` : ''}`;
+    ${gc.on && !gcFirst ? `<button class="lnk" id="gcOff" type="button" ${dis}>${L('გათიშვა', 'Disconnect')}</button>` : ''}`;
 }
 // Which of my courses each Google course goes to: found by its name (model.js, googleCourse), and changed here if that's wrong.
 function gcCourses() {
@@ -1063,7 +1064,7 @@ const gcErr = m => closedWindow(m) ? L('Google-ის ფანჯარა დ�
   : L('ვერ დაუკავშირდა. შეამოწმე ინტერნეტი და სცადე ისევ.', 'Couldn’t connect. Check the internet and try again.') + ` (${m.slice(0, 80)})`;
 $('gcBtn').addEventListener('click', () => { gcNote = ''; gcDlg.showModal(); paintGc(); });
 gcDlg.addEventListener('click', async e => {
-  if (e.target === gcDlg) { gcDlg.close(); return; }
+  if (e.target === gcDlg) { if (!gcFirst) gcDlg.close(); return; }
   if (e.target.id === 'gcReload') { await chrome.storage.local.set({ btuReopen: true }); chrome.runtime.reload(); return; } // this page closes; the new background opens it again
   const t = e.target.closest('button'); if (!t || gcBusy || GC_DEMO || (t.id !== 'gcOn' && t.id !== 'gcOff')) return;
   const on = t.id === 'gcOn'; gcBusy = on ? 'on' : 'off'; gcNote = ''; paintGc();
@@ -1074,11 +1075,26 @@ gcDlg.addEventListener('click', async e => {
     const r = await chrome.runtime.sendMessage({ type: on ? 'gclass-on' : 'gclass-off' }).catch(e => { if (/port closed|receiving end/i.test(e.message)) return null; throw e; });
     if (!r) throw new Error('old-worker');
     if (!r.ok) throw new Error(r.error || 'failed');
+    if (on) { gcFirst = false; gcDlg.close(); showAll(); } // straight to the list the new due dates are in
     toast(on ? L('დაკავშირდა', 'Connected') : L('გაითიშა', 'Disconnected'));
   } catch (er) { const m = String(er && er.message || er); gcNote = gcErr(m); gcOld = m === 'old-worker'; }
   gcBusy = ''; gc = (await store.get('btuGClass')).btuGClass || {}; paintGc();
 });
 gcLoad();
+// The main page with everything on it (the ყველა tab), from the top.
+function showAll() { filter = 'all'; if (route().tab !== 'home') location.hash = '#/home'; render(); window.scrollTo(0, 0); }
+// By itself, once my courses are here: Google Classroom has to be connected before going on. A connection Google ended
+// later only opens the window; that one can be closed.
+async function offers() {
+  if (!hasChrome || self.KLASRUMI_WEB || !data || gcAsked || !GC || !GC.available() || dlgOpen()) return;
+  const s = await store.get(['btuGClass', 'btuOwner']), g = s.btuGClass || {};
+  if (!s.btuOwner || gcAsked || dlgOpen()) return; // no owner: not known yet whose courses these are, so Google can't be connected
+  gcAsked = true;
+  if (g.on && !g.error) return;
+  gc = g; gcFirst = !g.on; gcNote = ''; gcDlg.showModal(); paintGc();
+}
+gcDlg.addEventListener('cancel', e => { if (gcFirst) e.preventDefault(); });
+gcDlg.addEventListener('close', () => { if (gcFirst) { gcDlg.showModal(); paintGc(); } }); // a second Esc closes it all the same
 
 if (hasChrome && chrome.storage.onChanged) chrome.storage.onChanged.addListener((ch, area) => {
   if (area !== 'local') return;
@@ -1086,7 +1102,7 @@ if (hasChrome && chrome.storage.onChanged) chrome.storage.onChanged.addListener(
   if (ch.btuGmail) { gm = ch.btuGmail.newValue || {}; paintNoti(); }
   if (ch.btuSyncState) applySyncState(ch.btuSyncState.newValue);
   if (ch.btuSyncError && ch.btuSyncError.newValue) { syncError = ch.btuSyncError.newValue; render(); }
-  if (ch.btuData || ch.btuUser) load().then(ntOffer);
+  if (ch.btuData || ch.btuUser) load().then(offers);
   // Signed back in to Classroom somewhere (or the error cleared): drop the warning.
   if (ch.btuSyncError && !ch.btuSyncError.newValue && syncError) { syncError = null; render(true); }
 });
@@ -1109,7 +1125,7 @@ if (hasChrome || !/[?&]skeleton\b/.test(location.search)) load().then(async () =
   // A refresh may already be running (started before this page was opened or reloaded): show it.
   if (hasChrome) applySyncState((await store.get('btuSyncState')).btuSyncState);
   if (WEB) lastTry = Date.now(); // the website has just loaded the newest copy
-  autoSync();
+  autoSync(); offers();
 });
 setInterval(() => render(true), 60 * 1000);
 })();

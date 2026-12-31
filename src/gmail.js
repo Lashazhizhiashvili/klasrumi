@@ -17,6 +17,7 @@
       client_id: CFG.googleClientId, response_type: 'token', redirect_uri: chrome.identity.getRedirectURL(),
       scope: SCOPES, state, include_granted_scopes: 'true', prompt: interactive ? 'select_account' : 'none',
     };
+    if (interactive) q.hd = 'btu.edu.ge'; // Google shows BTU accounts only; dashboard.js checks the one that was picked
     if (email) q.login_hint = email;
     u.search = new URLSearchParams(q);
     return u.href;

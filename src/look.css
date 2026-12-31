@@ -486,3 +486,5 @@ html:not([data-skin]) .main:has(>.banner:not([hidden])):has(:is(.top,.head)){bac
 .gc-c{display:grid;gap:5px;margin-top:14px;font-size:14px}
 .gc-c select{width:100%;min-height:40px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--bg,transparent);border:1px solid var(--field);border-radius:8px}
 .gc-c option{color:#16181d;background:#fff}
+/* A window that opened by itself has the focus as a whole: no ring around it (its buttons keep theirs) */
+.dlg:focus-visible{outline:none}
