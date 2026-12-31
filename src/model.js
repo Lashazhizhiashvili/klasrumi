@@ -58,6 +58,29 @@
 
   const EXAM_TYPES = new Set(['midterm', 'final', 'retake']);
   // lect: deadlines lecturers posted on Klasrumi's lecturer page (the server's GET /deadlines), the most trusted source.
+  // Which of my BTU courses is this Google Classroom course? Google doesn't say who teaches it (that would need one more
+  // permission), and lecturers name them their own way ("Oracle DB (SQL) 2026" is მონაცემთა ბაზები). So: the same subject
+  // by its usual words, or shared words in the name. Two equally good answers: none, and the student picks (user.gc).
+  const TOPICS = [/მონაცემთა ბაზ|database|\bsql\b|oracle|\bdb\b/, /ოპერაციულ|operating sys|linux|\bos\b/, /ვებ|front.?end|back.?end|\bweb\b|html|javascript/, /ქსელ|network|cisco/,
+    /ალგორით|algorithm/, /უსაფრთხო|security|cyber/, /\bjava\b/, /python|პითონ/, /c\+\+/, /სტატისტიკ|statisti/, /კალკულუს|calculus|მათემატიკ|\bmath/, /ხელოვნური ინტელექტ|artificial int|machine learning/, /მარკეტინგ|marketing/, /ინგლისურ|english/];
+  const wordsOf = s => new Set((s.match(/[a-zა-ჰ]{4,}/g) || []).map(w => w.slice(0, 6)));
+  function googleCourse(name, courses) {
+    const g = String(name || '').toLowerCase(), gw = wordsOf(g);
+    const list = courses.map(c => {
+      const b = `${c.name || ''} ${c.nameEn || ''}`.toLowerCase(), bw = wordsOf(b);
+      return { id: c.id, n: TOPICS.filter(t => t.test(g) && t.test(b)).length * 2 + [...gw].filter(w => bw.has(w)).length };
+    }).sort((a, b) => b.n - a.n);
+    return list[0] && list[0].n && !(list[1] && list[1].n === list[0].n) ? list[0].id : null;
+  }
+  // Google Classroom's items, put in the BTU course they belong to. user.gc: { Google course: BTU course id, or '-' = on its own }.
+  function googleItems(data, user) {
+    const courses = (data && data.courses) || [], pick = (user && user.gc) || {}, found = {};
+    return ((data && data.google && data.google.items) || []).map(d => {
+      const g = d.courseId;
+      if (!(g in found)) found[g] = pick[g] === '-' ? null : courses.some(c => c.id === pick[g]) ? pick[g] : googleCourse(d.courseName, courses);
+      return { ...d, gc: g, gcName: d.courseName, courseId: found[g] || g };
+    });
+  }
   function buildItems(data, user, lect) {
     user = { ...emptyUser(), ...(user || {}) };
     const courses = (data && data.courses) || [];
@@ -71,8 +94,8 @@
     // A date written in a Classroom message is not a deadline here: quizzes and homework come only from what the lecturer
     // posts on Klasrumi (and the student's own notes). Copies saved by older versions may still have some: left out.
     const auto = ((data && data.deadlines) || []).filter(d => d.source !== 'message').map(d => ({ ...d }));
-    // Google Classroom, if the student connected it (src/gclass.js). Its courses can't be matched to BTU's, so they keep their own names.
-    const google = ((data && data.google && data.google.items) || []).map(d => ({ ...d }));
+    // Google Classroom, if the student connected it (src/gclass.js).
+    const google = googleItems(data, user);
     const manual = user.manual.map(m => ({ ...m, source: 'manual' }));
     const items = [];
     for (const it of [...auto, ...google, ...posted, ...manual]) {
@@ -217,5 +240,5 @@
     }
     return f;
   }
-  root.BTUModel = { gpaPoint, gpaOf, gpaCourse, gpaPlan, buildItems, remindList, gradeList, undated, remaining, daysUntil, dueOf, emptyUser, semesterWeek, mondayOfWeek, classInWeek, sameWeek, TYPE_LABEL, SOURCE_LABEL };
+  root.BTUModel = { gpaPoint, gpaOf, gpaCourse, gpaPlan, buildItems, googleItems, googleCourse, remindList, gradeList, undated, remaining, daysUntil, dueOf, emptyUser, semesterWeek, mondayOfWeek, classInWeek, sameWeek, TYPE_LABEL, SOURCE_LABEL };
 })(typeof self !== 'undefined' ? self : globalThis);

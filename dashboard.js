@@ -238,7 +238,7 @@ function listHtml(items, now) {
       <div class="sh-rows">${list.length ? list.map(i => homeRow(i, now, c)).join('') : `<p class="sh-free">${CHECK}<span>${L('ყველაფერი გაკეთებულია, ყოჩაღ!', 'All done, well done!')}</span></p>`}</div>
     </section>`;
   return `<div class="sheet">${shown.map(g => line(cn(g.c), teamHtml(g.c), `#/course/${esc(g.c.id)}`, g.rows, g.c)).join('')
-    // A Google Classroom course is a line of its own, under the name it has there.
+    // A Google Classroom course that fits none of mine is a line of its own, under the name it has there.
     + [...new Set(other.filter(i => i.source === 'google').map(i => i.courseName))].map(n => line(n, 'Google Classroom', '', other.filter(i => i.source === 'google' && i.courseName === n), {})).join('')
     + (other.some(i => i.source !== 'google') ? line(L('სხვა', 'Other'), '', '', other.filter(i => i.source !== 'google'), null) : '')}</div>`;
 }
@@ -248,7 +248,7 @@ function homeRow(i, now, course, exam = false) {
   return `<div class="row${i.done ? ' done' : lv === 'red' ? ' soon' : ''}" data-row="${esc(i.id)}">
     <div class="row-b">${aOpen(openLink(i), 'row-t', esc(exam ? courseNameOf(i) : tt(i.title)))}
       ${exam ? `<p class="row-m">${esc(tt(i.title))}</p>` : course ? '' : `<p class="row-m">${esc(courseNameOf(i))}</p>`}${showWho ? `<p class="row-m lec">${esc(pn(who))}</p>` : ''}
-      ${(i.source === 'lecturer' || i.source === 'google') && i.note ? `<p class="row-m note">${esc(i.note)}</p>` : ''}${sentHtml(i)}${i.source === 'manual' ? `<div class="dl-mine">${L('ჩემი ჩანაწერი', 'My note')} <button class="dl-del" type="button" data-del="${esc(i.id)}" aria-label="${esc(L(`წაშლა: ${i.title}`, `Delete: ${i.title}`))}">${L('წაშლა', 'Delete')}</button></div>` : ''}</div>
+      ${(i.source === 'lecturer' || i.source === 'google') && i.note ? `<p class="row-m note">${esc(i.note)}</p>` : ''}${i.source === 'google' && courseById(i.courseId) ? '<p class="row-gc">Google Classroom</p>' : ''}${sentHtml(i)}${i.source === 'manual' ? `<div class="dl-mine">${L('ჩემი ჩანაწერი', 'My note')} <button class="dl-del" type="button" data-del="${esc(i.id)}" aria-label="${esc(L(`წაშლა: ${i.title}`, `Delete: ${i.title}`))}">${L('წაშლა', 'Delete')}</button></div>` : ''}</div>
     <div class="row-r"><span class="row-d">${esc(fmtWhen(i)).replace(' – ', ' –<br>').replace(/, (?=[\d:]+–)/, '<br>')}</span><span class="left t-${lv}">${esc(leftText(i, now))}</span></div></div>`;
 }
 
@@ -1027,7 +1027,7 @@ ntLoad();
 const GC = self.KlasrumiGClass, gcDlg = $('gcDlg');
 // Preview only (plain page): ?gc, ?gc=on, ?gc=reauth show the button and its window.
 const GC_DEMO = !hasChrome && (location.search.match(/[?&]gc(?:=(on|reauth))?(?:&|$)/) || null);
-let gc = {}, gcBusy = '', gcNote = '';
+let gc = {}, gcBusy = '', gcNote = '', gcOld = false;
 async function gcLoad() {
   if (GC_DEMO) gc = GC_DEMO[1] ? { on: true, email: 'student@btu.edu.ge', error: GC_DEMO[1] === 'reauth' ? 'reauth' : null } : {};
   else if (GC && GC.available()) gc = (await store.get('btuGClass')).btuGClass || {};
@@ -1041,29 +1041,41 @@ function paintGc() {
   if (!gcDlg.open) return;
   gcDlg.innerHTML = `<form method="dialog" class="dlg-x"><button class="x" aria-label="${L('დახურვა', 'Close')}">×</button></form>
     <h2 id="gcTitle">Google Classroom</h2>
-    ${st === 'on' ? `<p class="gm-note ok">${L('დაკავშირებულია:', 'Connected:')} <b>${esc(gc.email || '')}</b></p><p class="gm-note">${L('ვადები მთავარ გვერდზე თავისით ჩნდება.', 'Due dates show up on the home page by themselves.')}</p>`
+    ${st === 'on' ? `<p class="gm-note ok">${L('დაკავშირებულია:', 'Connected:')} <b>${esc(gc.email || '')}</b></p><p class="gm-note">${L('ვადები მთავარ გვერდზე თავისით ჩნდება.', 'Due dates show up on the home page by themselves.')}</p>${gcCourses()}`
       : `<p class="gm-note">${st === 'bad' ? L('Google-მა კავშირი შეწყვიტა. დააკავშირე თავიდან.', 'Google ended the connection. Connect again.') : L('ლექტორი დავალებებს Google Classroom-ში დებს? მათი ვადები აქაც გამოჩნდება.', 'Does a lecturer post on Google Classroom? Those due dates will show up here too.')}</p>
         <p class="gm-note">${L('ვკითხულობ მხოლოდ შენს კურსებს, დავალებებს და განცხადებებს. ვერაფერს შევცვლი. თუ კლასრუმში შესული ხარ, ვადები შენს ანგარიშშიც შეინახება, რომ ტელეფონზეც ნახო.', 'Only your courses, assignments and announcements are read. Nothing can be changed. If you are signed in to Klasrumi, the due dates are saved in your account too, so you see them on your phone.')}</p>`}
     ${gcNote ? `<p class="gm-note bad" role="alert">${esc(gcNote)}</p>` : ''}
-    ${st === 'on' ? '' : `<button class="btn-main" id="gcOn" type="button" ${dis}>${gcBusy === 'on' ? L('ველოდები Google-ს…', 'Waiting for Google…') : L('დაკავშირება', 'Connect')}</button>`}
+    ${gcOld ? `<button class="btn-main" id="gcReload" type="button">${L('განახლება', 'Update')}</button>` : st === 'on' ? '' : `<button class="btn-main" id="gcOn" type="button" ${dis}>${gcBusy === 'on' ? L('ველოდები Google-ს…', 'Waiting for Google…') : L('დაკავშირება', 'Connect')}</button>`}
     ${gc.on ? `<button class="lnk" id="gcOff" type="button" ${dis}>${L('გათიშვა', 'Disconnect')}</button>` : ''}`;
 }
+// Which of my courses each Google course goes to: found by its name (model.js, googleCourse), and changed here if that's wrong.
+function gcCourses() {
+  const list = [...new Map(M.googleItems(data, user).map(i => [i.gc, i])).values()];
+  return list.map(i => `<label class="gc-c"><span>${esc(i.gcName)}</span><select data-gc="${esc(i.gc)}">${courses().map(c => `<option value="${esc(c.id)}"${c.id === i.courseId ? ' selected' : ''}>${esc(cn(c))}</option>`).join('')}<option value="-"${courseById(i.courseId) ? '' : ' selected'}>${L('ცალკე', 'On its own')}</option></select></label>`).join('');
+}
+gcDlg.addEventListener('change', e => { const g = e.target.dataset.gc; if (!g) return; user.gc = { ...(user.gc || {}), [g]: e.target.value }; saveUser(); render(); });
 const gcErr = m => closedWindow(m) ? L('Google-ის ფანჯარა დაიხურა ან ნება არ მიეცი.', 'The Google window was closed or permission wasn’t given.')
   : m === 'scopes' ? L('Google-ის ფანჯარაში სამივე ნება მონიშნე.', 'Tick all three permissions in Google’s window.')
   : m === 'other-account' ? L('აირჩიე ის BTU ანგარიში, რომლითაც Classroom-ში ხარ შესული.', 'Pick the BTU account you are signed in to Classroom with.')
   : m === 'no-owner' ? L('ჯერ დაელოდე, სანამ შენი საგნები გამოჩნდება.', 'Wait until your courses have arrived first.')
-  : L('ვერ დაუკავშირდა. შეამოწმე ინტერნეტი და სცადე ისევ.', 'Couldn’t connect. Check the internet and try again.');
+  : m === 'old-worker' ? L('გაფართოება ბოლომდე არ განახლებულა. განაახლე და მერე ისევ დააკავშირე.', 'The extension isn’t fully updated. Update it, then connect again.')
+  // The reason in brackets, so a picture of the window is enough to find what went wrong.
+  : L('ვერ დაუკავშირდა. შეამოწმე ინტერნეტი და სცადე ისევ.', 'Couldn’t connect. Check the internet and try again.') + ` (${m.slice(0, 80)})`;
 $('gcBtn').addEventListener('click', () => { gcNote = ''; gcDlg.showModal(); paintGc(); });
 gcDlg.addEventListener('click', async e => {
   if (e.target === gcDlg) { gcDlg.close(); return; }
+  if (e.target.id === 'gcReload') { await chrome.storage.local.set({ btuReopen: true }); chrome.runtime.reload(); return; } // this page closes; the new background opens it again
   const t = e.target.closest('button'); if (!t || gcBusy || GC_DEMO || (t.id !== 'gcOn' && t.id !== 'gcOff')) return;
   const on = t.id === 'gcOn'; gcBusy = on ? 'on' : 'off'; gcNote = ''; paintGc();
   try {
     if (on) await GC.getToken({ interactive: true, email: gc.email || ((await store.get('btuOwner')).btuOwner || {}).email });
-    const r = await chrome.runtime.sendMessage({ type: on ? 'gclass-on' : 'gclass-off' });
-    if (!r || !r.ok) throw new Error((r && r.error) || 'failed');
+    // New files were put in the folder but the extension wasn't reloaded: this page is new, the background is still the old
+    // one and doesn't answer.
+    const r = await chrome.runtime.sendMessage({ type: on ? 'gclass-on' : 'gclass-off' }).catch(e => { if (/port closed|receiving end/i.test(e.message)) return null; throw e; });
+    if (!r) throw new Error('old-worker');
+    if (!r.ok) throw new Error(r.error || 'failed');
     toast(on ? L('დაკავშირდა', 'Connected') : L('გაითიშა', 'Disconnected'));
-  } catch (er) { gcNote = gcErr(String(er && er.message || er)); }
+  } catch (er) { const m = String(er && er.message || er); gcNote = gcErr(m); gcOld = m === 'old-worker'; }
   gcBusy = ''; gc = (await store.get('btuGClass')).btuGClass || {}; paintGc();
 });
 gcLoad();

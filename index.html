@@ -72,6 +72,7 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
   <li><b>Reminders</b> in the browser 24 hours and 3 hours before each deadline, and a notice when a new assignment appears.</li>
   <li><b>Things said only in class:</b> a student can add a quiz or homework by hand and get the same reminders.</li>
   <li><b>Optional Gmail reminders</b> (below), so reminders also reach the student's phone.</li>
+  <li><b>Optional Google Classroom link</b> (below): due dates of the lecturers who post there, next to the others. Being tested now; not in the Chrome Web Store version yet.</li>
   <li>Georgian and English, seven themes, light and dark.</li>
 </ul>
 
@@ -81,7 +82,7 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
   <li>They sign in to BTU Classroom as they normally do. Klasrumi never asks for or sees their password.</li>
   <li>Klasrumi reads the student's own Classroom pages (read-only) and shows them on its own page. It refreshes in the background every few minutes.</li>
 </ol>
-<p>Klasrumi only reads. It never submits forms, never changes anything on BTU Classroom, and keeps all data in the student's own browser.</p>
+<p>Klasrumi only reads. It never submits forms, never changes anything on BTU Classroom, and keeps the data in the student's own browser unless they sign in to Klasrumi (see below).</p>
 
 <h2>Optional Gmail reminders and Google data</h2>
 <p>Klasrumi suggests Gmail reminders once, in its “Notifications” window. They stay <b>off</b> until the student presses “Turn on” there. When they do, Google asks them for two permissions:</p>
@@ -91,6 +92,16 @@ footer{color:var(--mut);font-size:14px;margin-top:40px}
   <tr><td>Send e-mail on your behalf<br>(<code>gmail.send</code>)</td><td>Sends the student, at their own address, an e-mail about a new assignment and a reminder 24 hours and 3 hours before each deadline (title, course, due date, link to BTU Classroom).</td></tr>
 </table>
 <p>Klasrumi cannot read, search or delete the student's mail, and never e-mails anyone else. It does not use Google data for advertising, does not sell or share it, and does not use it to train AI models or generate any content. Klasrumi has no AI features and never generates images: it does not use Google APIs to create AI-generated imagery of any kind, including non-consensual intimate imagery (NCII). Turning the option off revokes access; students can also remove it at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+<h3>Optional Google Classroom link</h3>
+<p>Some lecturers post their homework on Google Classroom and not on BTU Classroom. If a student presses “Connect” in Klasrumi's “Google Classroom” window, Google asks them for these read-only permissions:</p>
+<table>
+  <tr><th>Permission</th><th>What Klasrumi does with it</th></tr>
+  <tr><td>See your e-mail address<br>(<code>email</code>, <code>openid</code>)</td><td>Checks that it is the same student as on BTU Classroom.</td></tr>
+  <tr><td>View your Google Classroom classes<br>(<code>classroom.courses.readonly</code>)</td><td>Finds the student's courses and shows each course's name.</td></tr>
+  <tr><td>View your coursework and grades<br>(<code>classroom.coursework.me.readonly</code>)</td><td>Shows the due dates of assignments and which ones the student has turned in. Grades are not kept or shown.</td></tr>
+  <tr><td>View announcements<br>(<code>classroom.announcements.readonly</code>)</td><td>Finds quiz and homework dates that a lecturer wrote in an announcement.</td></tr>
+</table>
+<p>Only what has a date is kept, in the student's browser and, if they are signed in to Klasrumi, in their own copy on Klasrumi's server, so they see it on their phone and get reminders there. Klasrumi cannot change anything in Google Classroom. This data is not sold, not used for advertising and not used to train AI models. “Disconnect” revokes the access and removes the dates.</p>
 <p>The subject chats use a separate Google sign-in with only the <code>openid</code>, <code>email</code> and <code>profile</code> permissions: it confirms the student has a BTU account (@btu.edu.ge) and shows their Google name to their classmates and lecturers. A student's BTU e-mail address is shown to their classmates in the chats, and the page says so first. It never asks for Gmail access.</p>
 <p>Klasrumi's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 <p class="key">Your Classroom data, grades and reminders stay in your own browser unless you sign in to Klasrumi. If you do, a copy that only you can see is kept on Klasrumi's server, so the website can show it on your phone and send you reminders there. Chat messages, private messages with your lecturer and your BTU e-mail address, which your classmates see in the chats, are stored there too. Details are in the <a href="privacy.html">privacy policy</a>.</p>

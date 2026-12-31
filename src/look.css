@@ -475,3 +475,14 @@ html[data-skin=notebook] .side .gm-btn[data-st]:hover{background:rgba(255,255,25
 /* Google Classroom: the second button under the menu; connecting is done on a computer, so not on a narrow screen */
 @media(max-width:760px){.side #gcBtn{display:none}}
 #gcDlg .lnk{margin-top:14px}
+/* The yellow notice (not signed in to Classroom, no internet) stands above the top band. The band pulls itself up
+   to the window's edge, so leave that much more room, and give the strip behind the notice the band's colour. */
+html:not([data-skin]) .main .banner:not([hidden]){margin-bottom:48px}
+html:not([data-skin]) .main:has(>.banner:not([hidden])):has(:is(.top,.head)){background:linear-gradient(var(--frame),var(--frame)) no-repeat 0 0/100% 150px}
+@media(max-width:1100px){html:not([data-skin]) .main .banner:not([hidden]){margin-bottom:40px}}
+@media(max-width:760px){html:not([data-skin]) .main .banner:not([hidden]){margin-bottom:30px}}
+/* From Google Classroom: said small, under the title */
+.row-gc{margin-top:3px;font-size:12.5px;color:var(--mut)}
+.gc-c{display:grid;gap:5px;margin-top:14px;font-size:14px}
+.gc-c select{width:100%;min-height:40px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--bg,transparent);border:1px solid var(--field);border-radius:8px}
+.gc-c option{color:#16181d;background:#fff}
